@@ -1,7 +1,7 @@
 // Everything the page says. All facts come from Sahl's resume (December 2026) and from Sahl himself
 // (the NEET years). Edit words here; the components only lay them out.
 
-export const EMAIL_ADDRESS = 'sahlanser2006@gmail.com';
+export const EMAIL_ADDRESS = 'sahlwork43@gmail.com';
 export const EMAIL = `mailto:${EMAIL_ADDRESS}`;
 export const GITHUB = 'https://github.com/Gladiator2006-fz';
 export const LINKEDIN = 'https://www.linkedin.com/in/sahl-anser-80255629a/';
@@ -15,10 +15,10 @@ export const CHAPTERS: Chapter[] = [
   {
     when: '2021 to 2023',
     title: 'Biology first',
-    body: 'PCMB at Aditya PU College in Bengaluru, preparing for NEET. Cells, genetics and the human body were the plan. I finished with 90.03%.',
+    body: 'Physics, chemistry, maths and biology, preparing for NEET. Cells, genetics and the human body were the plan.',
     stage: 0,
     photo: 'neet',
-    photoAlt: 'Sahl during his PU college years',
+    photoAlt: 'Sahl during his NEET years',
   },
   {
     when: 'December 2023',
@@ -128,9 +128,7 @@ export const WINS = [
 ];
 
 export const STUDY = [
-  { what: 'B.Tech, Computer Science (AI and ML)', where: 'Presidency University, Bengaluru', when: '2023 to 2027', note: 'CGPA 7.5 through semester 6' },
-  { what: 'Pre-University, PCMB', where: 'Aditya PU College, Bengaluru', when: '2021 to 2023', note: '90.03%' },
-  { what: 'CBSE Secondary', where: 'Nandi International School', when: '2021', note: '88.65%' },
+  { what: 'B.Tech, Computer Science (AI and ML)', where: 'Presidency University, Bengaluru', when: '2023 to 2027' },
 ];
 
 export const CERTIFICATES = ['GenAI-Powered Data Analytics Job Simulation, Forage', 'Python for Beginners, Scaler Academy', 'AWS Cloud Fundamentals'];

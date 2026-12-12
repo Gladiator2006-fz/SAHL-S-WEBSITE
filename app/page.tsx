@@ -1,13 +1,13 @@
-// Sahl Anser Masool's portfolio: "From NEET to neural nets".
-// One signature moment (the journey's particle morph over the dream background); everything else quiet.
-import DreamCanvas from '@/components/site/DreamCanvas';
+// Sahl Anser Masool's portfolio: "Thoughts, in oil". A painted door to knock on, a living dusk painting with
+// thoughts rising as paint, the dive into deep water where the molecular field tells the journey, then the work.
+import Door from '@/components/site/Door';
 import CommandHost from '@/components/site/CommandHost';
 import { Nav, Hero, Journey, Work, Wins, Toolbox, Contact, Footer } from '@/components/site/Sections';
 
 export default function Home() {
   return (
     <>
-      <DreamCanvas />
+      <Door />
       <Nav />
       <main id="main">
         <Hero />

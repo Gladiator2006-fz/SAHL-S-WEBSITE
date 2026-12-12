@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Syne, Geist, Geist_Mono } from 'next/font/google';
+import { Cormorant_Garamond, Geist, Geist_Mono } from 'next/font/google';
 import './tailwind.css';
 import './globals.css';
 
-const display = Syne({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--ff-display', display: 'swap' });
+const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--ff-display', display: 'swap' });
 const sans = Geist({ subsets: ['latin'], variable: '--ff-sans', display: 'swap' });
 const mono = Geist_Mono({ subsets: ['latin'], weight: ['400'], variable: '--ff-mono', display: 'swap', preload: false });
 
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0E0B2E',
+  themeColor: '#0B1424',
   colorScheme: 'dark',
 };
 
@@ -34,6 +34,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}>
       <head>
         <meta property="og:image" content="/share.jpg" />
+        {/* a returning visitor (this tab already opened the door) skips it, before the first paint */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('entered')==='1')document.documentElement.classList.add('entered')}catch(e){}" }} />
+        <link rel="preload" as="image" href="/art/door.webp" imageSrcSet="/art/door-m.webp 1200w, /art/door.webp 2400w" imageSizes="100vw" fetchPriority="high" />
       </head>
       <body>{children}</body>
     </html>

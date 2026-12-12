@@ -16,11 +16,11 @@ function rng(seed: number) {
 }
 
 type V3 = [number, number, number];
-const CELL: V3 = [1, 0.48, 0.78];
-const CHLORO: V3 = [0.72, 1, 0.42];
-const SYNAPSE: V3 = [0.31, 0.89, 1];
-const MOON: V3 = [0.95, 0.94, 1];
-const VIOLET: V3 = [0.55, 0.45, 1];
+const CELL: V3 = [0.95, 0.53, 0.17];   // marigold
+const CHLORO: V3 = [0.96, 0.78, 0.42]; // dusk gold
+const SYNAPSE: V3 = [0.62, 0.9, 0.92]; // pale aqua
+const MOON: V3 = [0.97, 0.93, 0.86];   // canvas
+const VIOLET: V3 = [0.73, 0.65, 0.88]; // lavender
 const mixc = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 function shapes() {

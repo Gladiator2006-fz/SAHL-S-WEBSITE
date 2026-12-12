@@ -1,5 +1,7 @@
 import Photo, { findPhoto } from './Photo';
 import JourneyMorph from './JourneyMorph';
+import LivingPaint from './LivingPaint';
+import Figure from './Figure';
 import EmailCopy from './EmailCopy';
 import { CommandButton } from './CommandHost';
 import {
@@ -22,40 +24,48 @@ export function Nav() {
   );
 }
 
+// The dusk river, painted; a figure on the bank; thoughts rising out of his head as paint.
 export function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
+      <div className="hero__scene">
+        <img className="hero__art" src="/art/dusk.webp" srcSet="/art/dusk-m.webp 1200w, /art/dusk.webp 2400w" sizes="100vw" alt="" width={2400} height={1350} decoding="async" />
+        <LivingPaint src="/art/dusk.webp" headSelector=".hero .figure__head" />
+        <Figure />
+        <div className="hero__veil" />
+      </div>
       <div className="hero__copy">
         <h1 id="hero-title" className="hero__title">
-          <span className="hero__line">From NEET</span>
-          <span className="hero__line">to neural nets.</span>
+          <span>From NEET</span>
+          <span>to neural nets.</span>
         </h1>
         <p className="hero__lede">
-          I&apos;m Sahl Anser Masool. I studied biology for NEET, then switched to AI. Now I build web apps with trained
-          models inside, in the final year of a B.Tech in AI and ML in Bengaluru.
+          I&apos;m Sahl Anser Masool. I studied biology for NEET, then switched to AI. Now I build web apps with
+          trained models inside, in the final year of a B.Tech in AI and ML.
         </p>
         <div className="hero__actions">
-          <a className="btn btn--solid" href="#work">See my work</a>
+          <a className="btn btn--marigold" href="#work">See my work</a>
           <a className="btn btn--ghost" href={EMAIL}>Email me</a>
         </div>
-        <p className="hero__fact">1st place, IIHR Chip-to-Crop National Hackathon</p>
       </div>
-      <Photo name="portrait" alt="Sahl Anser Masool" className="hero__portrait" fallback="aura" priority />
-      <a className="hero__scroll" href="#journey">Scroll for the story</a>
+      <a className="hero__down" href="#journey">Dive into the story</a>
     </section>
   );
 }
 
+// The dive: under the surface, the molecular field changes shape as the chapters pass.
 export function Journey() {
   return (
     <section className="journey" id="journey" aria-labelledby="journey-title">
-      <div className="journey__head">
-        <h2 id="journey-title" className="h2">How a NEET student ended up training models</h2>
-        <p className="lede">Watch the field on the left as you read: a DNA helix, a loose cloud, a neural network, then a helix made of network nodes.</p>
+      <div className="journey__stage" aria-hidden="true">
+        <img className="journey__art" src="/art/deep.webp" srcSet="/art/deep-m.webp 1200w, /art/deep.webp 2400w" sizes="100vw" alt="" width={2400} height={1350} loading="lazy" decoding="async" />
+        <JourneyMorph targetSelector=".chapter" />
+        <div className="journey__veil" />
       </div>
-      <div className="journey__grid">
-        <div className="journey__stage">
-          <JourneyMorph targetSelector=".chapter" />
+      <div className="journey__inner">
+        <div className="journey__head">
+          <h2 id="journey-title" className="h2">How a NEET student ended up training models</h2>
+          <p className="lede">Keep scrolling. The light in the water takes the shape of each chapter: a DNA helix, a cloud, a neural network, and a helix made of network nodes.</p>
         </div>
         <ol className="journey__chapters">
           {CHAPTERS.map((c) => {
@@ -75,23 +85,24 @@ export function Journey() {
   );
 }
 
+// The work as a small exhibition: client sites hang in frames with museum labels; the AI projects follow.
 export function Work() {
   return (
     <section className="work" id="work" aria-labelledby="work-title">
       <h2 id="work-title" className="h2">Things I&apos;ve built</h2>
+      <p className="lede">Two live websites for clients in healthcare, and the AI projects I build to learn.</p>
 
-      <h3 className="h3">Live sites for clients</h3>
-      <div className="sites">
+      <div className="gallery">
         {CLIENT_SITES.map((s) => (
-          <a key={s.name} className="site" href={s.href} target="_blank" rel="noopener">
-            <div className="site__frame">
-              <div className="site__bar" aria-hidden="true"><i /><i /><i /><span>{s.host}</span></div>
+          <a key={s.name} className="exhibit" href={s.href} target="_blank" rel="noopener">
+            <div className="exhibit__frame">
               <img src={s.img} alt={s.alt} width={1100} height={688} loading="lazy" decoding="async" />
             </div>
-            <div className="site__text">
-              <p className="site__name">{s.name}<span className="site__visit">Visit the site</span></p>
-              <p className="site__what">{s.what}</p>
-              <p className="site__stack">{s.stack}</p>
+            <div className="exhibit__label">
+              <p className="exhibit__name">{s.name}</p>
+              <p className="exhibit__medium">{s.stack}</p>
+              <p className="exhibit__what">{s.what}</p>
+              <p className="exhibit__visit">Visit {s.host}</p>
             </div>
           </a>
         ))}
@@ -118,9 +129,10 @@ export function Work() {
 }
 
 export function Wins() {
+  const degree = STUDY[0];
   return (
     <section className="wins" id="wins" aria-labelledby="wins-title">
-      <h2 id="wins-title" className="h2">Hackathons and study</h2>
+      <h2 id="wins-title" className="h2">Hackathons and learning</h2>
       <ul className="podium">
         {WINS.map((w) => (
           <li key={w.event} className="podium__row">
@@ -131,16 +143,9 @@ export function Wins() {
       </ul>
       <div className="study">
         <div>
-          <h3 className="h3">Education</h3>
-          <dl className="study__list">
-            {STUDY.map((s) => (
-              <div key={s.what} className="study__row">
-                <dt>{s.what}</dt>
-                <dd>{s.where}. {s.note}.</dd>
-                <dd className="study__when">{s.when}</dd>
-              </div>
-            ))}
-          </dl>
+          <h3 className="h3">Degree</h3>
+          <p className="study__degree">{degree.what}</p>
+          <p className="study__where">{degree.where}, {degree.when}</p>
         </div>
         <div>
           <h3 className="h3">Certificates</h3>
@@ -196,9 +201,9 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="foot">
-      <p>© 2026 Sahl Anser Masool, Bengaluru</p>
-      <p>Built with Next.js and hand-written WebGL</p>
-      <a href="#top">Back to top</a>
+      <p>© 2026 Sahl Anser Masool</p>
+      <p>Painted in code: Next.js and hand-written WebGL</p>
+      <a href="#top">Back to the surface</a>
     </footer>
   );
 }
