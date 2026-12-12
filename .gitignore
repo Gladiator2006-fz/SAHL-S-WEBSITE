@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.taste-skill/
+shots/
+next-env.d.ts
+.backup-v1/
+.claude/skills/
+*.tsbuildinfo
