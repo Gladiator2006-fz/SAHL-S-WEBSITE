@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { Diagram, DIAGRAMS } from './ProjectDiagrams';
 import { STORIES } from './stories';
+import { SplitWords } from './fx';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -28,7 +29,7 @@ export default function StoryPage({ slug }: { slug: string }) {
         <section className="bts__hero">
           <div className="bts__intro">
             <p className="bts__status"><i />{story.status}</p>
-            <h1>{story.name}</h1>
+            <SplitWords as="h1" parts={[{ text: story.name }]} stagger={0.07} delay={0.1} />
             <p className="bts__hook">{story.hook}</p>
             <ul className="bts__stack" aria-label="Built with">{story.stack.map((t) => <li key={t}>{t}</li>)}</ul>
             {story.href && <a className="bts__code" href={story.href} target="_blank" rel="noopener">Read the code on GitHub <span aria-hidden="true">↗</span></a>}

@@ -311,7 +311,7 @@ export function MultiplaneScrollHero({
                     <div key={side} className={`msh-curtain__half msh-curtain__half--${side}`}>
                       <div className="msh-curtain__face">
                         <p className="msh-curtain__count"><b>{pad(index + 1)}</b><i /><span>{pad(slides.length)}</span></p>
-                        <p className="msh-curtain__title">{slide.title}</p>
+                        <p className="msh-curtain__title" aria-label={slide.title}>{Array.from(slide.title).map((ch, k) => <span key={k} className="msh-ch" style={{ "--k": k } as CSSProperties}>{ch === " " ? "\u00a0" : ch}</span>)}</p>
                         {slide.line && <p className="msh-curtain__line">{slide.line}</p>}
                         <p className="msh-curtain__cue"><span>Scroll to enter</span><span className="msh-curtain__arrow">↓</span></p>
                       </div>
@@ -391,7 +391,10 @@ const STYLE = `
 @keyframes msh-bob{50%{transform:translateY(5px)}}
 .msh-curtain__face>*{transition:opacity .9s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1),letter-spacing 1.4s cubic-bezier(.16,1,.3,1)}
 .msh-card[data-off="true"] .msh-curtain__face>*{opacity:0;transform:translateY(30px)}
-.msh-card[data-off="true"] .msh-curtain__title{letter-spacing:.02em}
+.msh-curtain__title{display:flex;justify-content:center;overflow:hidden;padding:.06em .04em .12em}
+.msh-ch{display:inline-block;transition:transform 1.05s cubic-bezier(.16,1,.3,1) calc(.12s + var(--k) * 32ms),opacity .7s ease calc(.12s + var(--k) * 32ms)}
+.msh-card[data-off="true"] .msh-ch{transform:translate3d(0,105%,0) rotate(6deg);opacity:0;transition-duration:0s;transition-delay:0s}
+.msh-card[data-off="true"] .msh-curtain__title{transform:none;opacity:1}
 .msh-curtain__face>:nth-child(2){transition-delay:.08s}.msh-curtain__face>:nth-child(3){transition-delay:.18s}.msh-curtain__face>:nth-child(4){transition-delay:.28s}
 .msh-overlay button{pointer-events:auto;font-family:inherit;cursor:pointer}
 .msh-overlay button:focus-visible{outline:2px solid currentColor;outline-offset:5px}
@@ -428,5 +431,5 @@ const STYLE = `
   .msh-art{top:calc(50% - 72vw + 20px);bottom:auto;height:144vw;overflow:hidden}
   .msh-plane img{object-position:var(--msh-phone-focus,50% 50%)}
 }
-@media (prefers-reduced-motion:reduce){.msh-bar{transition:none}.msh-curtain__arrow{animation:none}.msh-curtain__face>*{transition:none}}
+@media (prefers-reduced-motion:reduce){.msh-bar{transition:none}.msh-ch{transition:none!important;transform:none!important;opacity:1!important}.msh-curtain__arrow{animation:none}.msh-curtain__face>*{transition:none}}
 `;
