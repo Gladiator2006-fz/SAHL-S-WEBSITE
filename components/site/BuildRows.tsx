@@ -3,20 +3,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import BorderBeam from '@/components/smoothui/border-beam';
-import { CropMock, FederatedMock, LogMock, ProcureMock, TruthMock } from './Mocks';
 import { Diagram, DIAGRAMS } from './ProjectDiagrams';
 import { BUILDS } from './content';
+import { STORIES } from './stories';
 
-const MOCKS = { log: LogMock, procure: ProcureMock, truth: TruthMock, crop: CropMock, federated: FederatedMock };
 const NARROW = '(max-width: 899px)';
 /** How far down the screen the reading line sits: under the drawing on a phone. */
 const line = () => (window.matchMedia(NARROW).matches ? 0.72 : 0.62);
 
 // Read down the projects; the drawing beside them (above them on a phone) stays put and redraws itself for
-// whichever one is at the reading line. "Behind the scenes" opens the longer story, the stack and the screen.
+// whichever one is at the reading line. "Behind the scenes" opens the build's own page.
 export default function BuildRows() {
   const [active, setActive] = useState(0);
-  const [open, setOpen] = useState<string | null>(null);
   const reduce = useReducedMotion();
   const steps = useRef<(HTMLElement | null)[]>([]);
   const stage = useRef<HTMLDivElement>(null);
@@ -62,9 +60,6 @@ export default function BuildRows() {
     <div className="story">
       <div className="story__list">
         {BUILDS.map((b, i) => {
-          const Mock = MOCKS[b.mock];
-          const on = open === b.mock;
-          const id = `behind-${b.mock}`;
           return (
             <article
               key={b.mock}
@@ -82,28 +77,9 @@ export default function BuildRows() {
                 <span>• {b.status}</span>
               </p>
               <p className="story__what">{b.what}</p>
-              <button type="button" className="story__more" aria-expanded={on} aria-controls={on ? id : undefined} onClick={() => setOpen(on ? null : b.mock)}>
+              <a className="story__more" href={`/projects/${STORIES.find((st) => st.kind === b.mock)!.slug}`}>
                 Behind the scenes<span className="sr"> of {b.name}</span> <span aria-hidden="true">→</span>
-              </button>
-              <AnimatePresence initial={false}>
-                {on && (
-                  <motion.div
-                    id={id}
-                    className="story__behind"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <div>
-                      <p>{b.behind}</p>
-                      <ul className="chips">{b.stack.split(', ').map((t) => <li key={t}>{t}</li>)}</ul>
-                      {b.href && <a className="more" href={b.href} target="_blank" rel="noopener">View the code<span className="sr"> for {b.name}</span> ↗</a>}
-                      <div className="story__screen"><Mock /></div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              </a>
             </article>
           );
         })}

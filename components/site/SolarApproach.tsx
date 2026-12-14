@@ -723,12 +723,14 @@ function SolarPipelineCanvas({ targetProgressRef, railFillRef }) {
   );
 }
 
-const INK = ['#1f1300', '#ffffff', '#ffffff', '#ffffff'];
+// the site's own palette: cream paper, deep navy, the sunset, and night with the sun's glow on it
+const INK = ['#0b1630', '#f4ede1', '#ffffff', '#f4ede1'];
+const BG = ['#f4ede1', '#0b1630', '#f0603c', '#140f2a'];
 const SLAB = [
-  'linear-gradient(135deg, #FFC53D 0%, #F59E0B 45%, #EA580C 100%)',
-  'linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1E3A8A 100%)',
-  'linear-gradient(135deg, #34D399 0%, #059669 55%, #064E3B 100%)',
-  'linear-gradient(135deg, #FB7185 0%, #F43F5E 50%, #9F1239 100%)',
+  'radial-gradient(90% 70% at 100% 100%, rgb(255 171 74 / 0.35), transparent 60%), #f4ede1',
+  'radial-gradient(80% 60% at 0% 0%, rgb(31 98 230 / 0.35), transparent 60%), #0b1630',
+  'linear-gradient(135deg, #ff8a3c 0%, #f0603c 45%, #e0365e 100%)',
+  'radial-gradient(70% 60% at 85% 100%, rgb(255 120 70 / 0.45), transparent 65%), linear-gradient(180deg, #1d1540, #0b1630)',
 ];
 
 const unit = (v) => Math.max(0, Math.min(1, v));
@@ -767,11 +769,11 @@ export default function SolarApproach() {
   return (
     <div className="ap-wrap">
       <div className="ap" ref={outer} style={{ height: room }}>
-        <div className="ap__stage" ref={stage} style={{ height: height || undefined, '--accent': current.accent }}>
+        <div className="ap__stage" ref={stage} style={{ height: height || undefined, '--accent': '#ff8a4c' }}>
           {STAGES.map((s, i) => (
             <article key={s.id} ref={(el) => { slabs.current[i] = el; }} className="ap__slab" data-on={i === active}
               aria-current={i === active ? 'step' : undefined}
-              style={{ background: SLAB[i], color: INK[i], zIndex: i + 1 }}>
+              style={{ background: SLAB[i], color: INK[i], zIndex: i + 1, '--bg': BG[i], '--fg': INK[i] }}>
               <div className="ap__giant" aria-hidden="true">
                 <div>{[0, 1].map((k) => <span key={k}>{`${s.layer} ✺ ${s.layer} ✺ `}</span>)}</div>
               </div>

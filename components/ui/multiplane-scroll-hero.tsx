@@ -48,12 +48,12 @@ export interface MultiplaneScrollHeroProps {
 }
 
 /* scroll distances, in screen heights: a slide arriving, a beat before its content moves, a beat after */
-const ENTER = 0.9;
+const ENTER = 0.75;
 const PAUSE = 0.2;
-const REST = 0.45;
+const REST = 0.3;
 /* each slide arrives behind a curtain with its name: it holds closed, then parts down the middle */
-const HOLD = 0.35;
-const OPEN = 0.8;
+const HOLD = 0.15;
+const OPEN = 0.55;
 /** Opacity only covers the first part of a plane's journey, so overlapping planes stay solid. */
 const fadeSpan = 0.2;
 /** Seconds for the painted scene to close half the gap to the scroll position. */
@@ -265,11 +265,14 @@ export function MultiplaneScrollHero({
     scrollers.forEach(scroller => observer.observe(scroller.firstElementChild!));
 
     const hashed = cards.findIndex(card => `#${card.dataset.slide}` === window.location.hash);
+    // sections that size themselves after their first render change the slide positions: land again once settled
+    const settle = hashed >= 0 ? window.setTimeout(() => jump(hashed, "instant"), 450) : 0;
     if (hashed >= 0) jump(hashed, "instant");
 
     return () => {
       observer.disconnect();
       window.clearTimeout(timer);
+      window.clearTimeout(settle);
       cancelAnimationFrame(frame);
       trigger.kill();
       scrollers.forEach((scroller, i) => scroller.removeEventListener("scroll", onCardScroll[i]));
@@ -283,12 +286,6 @@ export function MultiplaneScrollHero({
     };
   }, [slides.length, planes.length]);
 
-  const togglePeek = () => {
-    peeking.current = !peek;
-    setPeek(!peek);
-    controls.current?.repaint();
-  };
-  const last = current === slides.length - 1;
 
   return (
     <div className={["msh-root", className].filter(Boolean).join(" ")}
@@ -327,14 +324,6 @@ export function MultiplaneScrollHero({
           <div className="msh-overlay">
             <ProgressiveBlur side="bottom" strength={7} tint={false} style={{ height: "var(--msh-bar, 86px)" }} />
             <div className="msh-bottom">
-              <div className="msh-cue">
-                <span className="msh-arrow" data-up={last} aria-hidden="true">↓</span>
-                <span>{last ? "Scroll up to rebuild" : "Scroll to assemble"}</span>
-              </div>
-              <button type="button" className="msh-view" aria-pressed={peek} onClick={togglePeek}>
-                <span>{peek ? "Back to the section" : "View composition"}</span>
-                <span className="msh-frame" aria-hidden="true" />
-              </button>
               <nav className="msh-depths" aria-label="Slides">
                 <span className="msh-count" aria-label={`Slide ${current + 1} of ${slides.length}`}>
                   <b>{pad(current + 1)}</b><span>/</span>{pad(slides.length)}
@@ -365,15 +354,15 @@ const STYLE = `
 .msh-root{--msh-margin:clamp(22px,4.3vw,78px);--msh-paper:#f5f0e6;position:relative;width:100%;-webkit-font-smoothing:antialiased;color:var(--msh-paper)}
 .msh-root *{box-sizing:border-box}
 .msh-deck{position:relative;width:100%}
-.msh-viewport{position:sticky;top:0;width:100%;height:100svh;overflow:clip;isolation:isolate;background:#c9d3d6}
+.msh-viewport{position:sticky;top:0;width:100%;height:100svh;overflow:clip;isolation:isolate;background:transparent}
 .msh-art,.msh-overlay,.msh-plane,.msh-cards{position:absolute;inset:0}
 .msh-art{pointer-events:none}
-.msh-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(6 14 22 / .7),rgb(6 14 22 / .56) 45%,rgb(6 14 22 / .72));transition:opacity .45s}
+.msh-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 12 28 / .55),rgb(8 12 28 / .28) 45%,rgb(8 12 28 / .6));transition:opacity .45s}
 [data-peek] .msh-art::after{opacity:0}
 .msh-plane{transform-origin:50% 72%;will-change:transform,opacity}
 .msh-plane img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--msh-focus,50% 50%);user-select:none}
 .msh-cards{z-index:2;pointer-events:none}
-.msh-card{position:absolute;top:calc(var(--msh-offset,0px) + 14px);bottom:86px;left:0;right:0;margin-inline:auto;width:min(1040px,calc(100% - 2 * var(--msh-margin)));overflow:clip;border-radius:26px;pointer-events:auto;
+.msh-card{position:absolute;top:calc(var(--msh-offset,0px) + 8px);bottom:82px;left:0;right:0;margin-inline:auto;width:min(1360px,calc(100% - 2 * clamp(14px,2.2vw,40px)));overflow:clip;border-radius:26px;pointer-events:auto;
   color:var(--ink,#0b1630);background:rgb(255 252 248 / .96);box-shadow:0 40px 80px -40px rgb(10 20 40 / .6),0 0 0 1px rgb(255 255 255 / .6)}
 .msh-card[data-off="true"]{transform:translate3d(0,130svh,0)!important;pointer-events:none}
 .msh-card__scroll{position:absolute;inset:0;overflow:hidden;scroll-behavior:auto}
@@ -382,22 +371,22 @@ const STYLE = `
 .msh-curtain{--o:var(--open,0);position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit}
 .msh-card[data-curtain="closed"] .msh-curtain{pointer-events:auto}
 .msh-card[data-curtain="open"] .msh-curtain{visibility:hidden}
-.msh-curtain__half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:#07090f;will-change:transform}
+.msh-curtain__half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:#f4ede1;will-change:transform}
 .msh-curtain__half--l{left:0;transform:translate3d(calc(var(--o) * -101%),0,0)}
 .msh-curtain__half--r{right:0;transform:translate3d(calc(var(--o) * 101%),0,0)}
 .msh-curtain__half::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,#ff8a4c 30%,#f43f6e 70%,transparent);opacity:calc(.25 + var(--o) * 3)}
 .msh-curtain__half--l::after{right:0}.msh-curtain__half--r::after{left:0}
-.msh-curtain__face{position:absolute;top:0;bottom:0;width:200%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,24px);padding:24px;text-align:center;color:#f5f0e6;
-  background:radial-gradient(60% 50% at 50% 55%,rgb(255 120 70 / .1),transparent 70%)}
+.msh-curtain__face{position:absolute;top:0;bottom:0;width:200%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,24px);padding:24px;text-align:center;color:#0b1630;
+  background:radial-gradient(70% 60% at 50% 115%,rgb(255 150 90 / .28),transparent 70%),radial-gradient(50% 40% at 50% -10%,rgb(120 160 230 / .14),transparent 70%)}
 .msh-curtain__half--l .msh-curtain__face{left:0}
 .msh-curtain__half--r .msh-curtain__face{right:0}
-.msh-curtain__count{display:flex;align-items:center;gap:12px;font:400 12px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.2em;color:#f5f0e699}
-.msh-curtain__count b{font-weight:700;color:#f5f0e6}
+.msh-curtain__count{display:flex;align-items:center;gap:12px;font:400 12px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.2em;color:#0b163080}
+.msh-curtain__count b{font-weight:700;color:#0b1630}
 .msh-curtain__count i{display:block;width:42px;height:1px;background:linear-gradient(90deg,#ff8a4c,#f43f6e)}
 .msh-curtain__title{font:300 clamp(64px,12vw,176px)/.86 var(--sans,system-ui);letter-spacing:-.065em;white-space:nowrap;
   transform:scale(calc(1 + var(--o) * .18));opacity:calc(1 - var(--o) * .6)}
-.msh-curtain__line{max-width:36ch;font:400 clamp(14px,1.2vw,17px)/1.45 var(--sans,system-ui);color:#f5f0e6b3}
-.msh-curtain__cue{display:flex;align-items:center;gap:10px;margin-top:clamp(6px,2vh,22px);font:400 11px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:#f5f0e680}
+.msh-curtain__line{max-width:36ch;font:400 clamp(14px,1.2vw,17px)/1.45 var(--sans,system-ui);color:#33415e}
+.msh-curtain__cue{display:flex;align-items:center;gap:10px;margin-top:clamp(6px,2vh,22px);font:400 11px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:#0b163070}
 .msh-curtain__arrow{font-size:15px;letter-spacing:0;animation:msh-bob 1.6s ease-in-out infinite}
 @keyframes msh-bob{50%{transform:translateY(5px)}}
 .msh-curtain__face>*{transition:opacity .9s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1),letter-spacing 1.4s cubic-bezier(.16,1,.3,1)}
@@ -409,7 +398,7 @@ const STYLE = `
 .msh-view{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:36px;padding:7px 15px;border:1px solid #f5f0e655;border-radius:30px;color:var(--msh-paper);background:#0b14201f;font-size:12px;font-weight:550}
 .msh-view:hover{background:#f5f0e622}
 .msh-frame{width:12px;height:12px;background:linear-gradient(currentColor,currentColor) top left/5px 1.5px,linear-gradient(currentColor,currentColor) top left/1.5px 5px,linear-gradient(currentColor,currentColor) bottom right/5px 1.5px,linear-gradient(currentColor,currentColor) bottom right/1.5px 5px;background-repeat:no-repeat}
-.msh-bottom{z-index:11;position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:var(--msh-margin);height:calc(78px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(0deg,#141a2bd9,#141a2b00)}
+.msh-bottom{z-index:11;position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding-inline:var(--msh-margin);height:calc(78px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(0deg,#141a2bd9,#141a2b00)}
 .msh-bottom::before{content:"";position:absolute;top:0;left:var(--msh-margin);right:var(--msh-margin);border-top:1px solid #f2eee563}
 .msh-cue,.msh-depths,.msh-stops,.msh-count{display:flex;align-items:center}
 .msh-cue{gap:10px;font-size:12px;font-weight:550;white-space:nowrap}
@@ -436,7 +425,6 @@ const STYLE = `
   .msh-depths{gap:10px}.msh-stop{width:28px}
 }
 @media (max-aspect-ratio:1/2) and (max-width:600px){
-  .msh-viewport{background:#1d2331}
   .msh-art{top:calc(50% - 72vw + 20px);bottom:auto;height:144vw;overflow:hidden}
   .msh-plane img{object-position:var(--msh-phone-focus,50% 50%)}
 }

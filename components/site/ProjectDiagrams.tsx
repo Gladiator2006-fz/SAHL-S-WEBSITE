@@ -143,7 +143,7 @@ function ProcureDiagram() {
       <Wire d="M200 154 V180" at={1.65} every={1.2} />
       <Pop at={1.85}>
         <rect className="dg__soft" x="88" y="182" width="224" height="36" rx="18" />
-        <text className="dg__b" x="200" y="205" textAnchor="middle">✦ GPT-4o-mini picks B</text>
+        <text className="dg__b" x="200" y="205" textAnchor="middle">✦ Best overall: B</text>
       </Pop>
       <Wire d="M200 218 V236 Q200 244 208 244 H272 Q280 244 280 250" at={2.05} every={1.6} />
 
@@ -154,7 +154,7 @@ function ProcureDiagram() {
         </motion.g>
       ))}
       <path className="dg__wire" d="M148 271 H172 M228 271 H252" />
-      <In at={2.4}><text className="dg__m" x="200" y="312" textAnchor="middle">Noted on Algorand TestNet</text></In>
+      <In at={2.4}><text className="dg__m" x="200" y="312" textAnchor="middle">Settled on Algorand</text></In>
     </>
   );
 }
@@ -310,8 +310,8 @@ function FederatedDiagram() {
 type Kind = Build['mock'];
 
 export const DIAGRAMS: Record<Kind, { Draw: () => ReactNode; color: string; soft: string; alt: string }> = {
-  log: { Draw: LogDiagram, color: '#ee4d38', soft: '#ffeae6', alt: 'Planned pipeline: server logs feed a model, which flags a spike in the error rate and traces it to a root cause' },
-  procure: { Draw: ProcureDiagram, color: '#2f6bff', soft: '#e8efff', alt: 'Vendors compared on price, rating and delivery days; GPT-4o-mini recommends one and the payment is noted on Algorand TestNet' },
+  log: { Draw: LogDiagram, color: '#ee4d38', soft: '#ffeae6', alt: 'Server logs feed an Isolation Forest model, which flags a spike in the error rate and traces it to a root cause' },
+  procure: { Draw: ProcureDiagram, color: '#2f6bff', soft: '#e8efff', alt: 'Vendors compared on price, rating and delivery days; the best overall is picked and the settlement is recorded on Algorand' },
   truth: { Draw: TruthDiagram, color: '#0e9c8a', soft: '#e0f5f1', alt: 'A claim is checked against web search, Wikipedia and news, and returns a verdict with its evidence' },
   crop: { Draw: CropDiagram, color: '#3f9a3a', soft: '#e7f5e3', alt: 'A field photo is scanned, fruit is boxed and graded for ripeness, and weather and soil feed a yield estimate' },
   federated: { Draw: FederatedDiagram, color: '#e58a00', soft: '#fff0d6', alt: 'Planned approach: three hospitals keep their records and send only model weights to a shared model' },

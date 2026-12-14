@@ -1,5 +1,5 @@
 import CopyEmail from './CopyEmail';
-import LunarJourney from './LunarJourney';
+import Journey from './Journey';
 import SolarApproach from './SolarApproach';
 import BuildRows from './BuildRows';
 import Globe from './Globe';
@@ -30,9 +30,12 @@ export function Hero() {
           <Magnetic><a className="btn btn--dark" href={EMAIL}>Email me</a></Magnetic>
           <Magnetic><a className="btn btn--white" href="#work">See the work</a></Magnetic>
         </div>
-        <ol className="board-strip" aria-label="The route so far">
-          <li><span>Arriving, 2027</span><b>AI and ML engineer</b></li>
-        </ol>
+        <ul className="proof" aria-label="Proof">
+          <li><b>2×</b><span>National 1st place</span></li>
+          <li><b>NZ</b><span>Cricket Board ML</span></li>
+          <li><b>2</b><span>Live client sites</span></li>
+          <li><b>5</b><span>AI builds</span></li>
+        </ul>
       </div>
     </section>
   );
@@ -92,7 +95,7 @@ export function JourneySection() {
   return (
     <section className="leg" id="journey" aria-labelledby="journey-h">
       <div className="wrap panel panel--code panel--journey">
-        <LunarJourney />
+        <Journey />
       </div>
     </section>
   );
