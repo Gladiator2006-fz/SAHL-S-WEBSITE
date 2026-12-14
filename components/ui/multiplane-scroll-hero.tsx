@@ -373,7 +373,7 @@ const STYLE = `
 .msh-plane{transform-origin:50% 72%;will-change:transform,opacity}
 .msh-plane img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--msh-focus,50% 50%);user-select:none}
 .msh-cards{z-index:2;pointer-events:none}
-.msh-card{position:absolute;top:calc(var(--msh-offset,0px) + 14px);bottom:86px;left:0;right:0;margin-inline:auto;width:min(1040px,calc(100% - 2 * var(--msh-margin)));overflow:clip;border-radius:26px;pointer-events:auto;
+.msh-card{position:absolute;top:calc(var(--msh-offset,0px) + 8px);bottom:82px;left:0;right:0;margin-inline:auto;width:min(1360px,calc(100% - 2 * clamp(14px,2.2vw,40px)));overflow:clip;border-radius:26px;pointer-events:auto;
   color:var(--ink,#0b1630);background:rgb(255 252 248 / .96);box-shadow:0 40px 80px -40px rgb(10 20 40 / .6),0 0 0 1px rgb(255 255 255 / .6)}
 .msh-card[data-off="true"]{transform:translate3d(0,130svh,0)!important;pointer-events:none}
 .msh-card__scroll{position:absolute;inset:0;overflow:hidden;scroll-behavior:auto}
@@ -382,22 +382,22 @@ const STYLE = `
 .msh-curtain{--o:var(--open,0);position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit}
 .msh-card[data-curtain="closed"] .msh-curtain{pointer-events:auto}
 .msh-card[data-curtain="open"] .msh-curtain{visibility:hidden}
-.msh-curtain__half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:#07090f;will-change:transform}
+.msh-curtain__half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:#f4ede1;will-change:transform}
 .msh-curtain__half--l{left:0;transform:translate3d(calc(var(--o) * -101%),0,0)}
 .msh-curtain__half--r{right:0;transform:translate3d(calc(var(--o) * 101%),0,0)}
 .msh-curtain__half::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,#ff8a4c 30%,#f43f6e 70%,transparent);opacity:calc(.25 + var(--o) * 3)}
 .msh-curtain__half--l::after{right:0}.msh-curtain__half--r::after{left:0}
-.msh-curtain__face{position:absolute;top:0;bottom:0;width:200%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,24px);padding:24px;text-align:center;color:#f5f0e6;
-  background:radial-gradient(60% 50% at 50% 55%,rgb(255 120 70 / .1),transparent 70%)}
+.msh-curtain__face{position:absolute;top:0;bottom:0;width:200%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,24px);padding:24px;text-align:center;color:#0b1630;
+  background:radial-gradient(70% 60% at 50% 115%,rgb(255 150 90 / .28),transparent 70%),radial-gradient(50% 40% at 50% -10%,rgb(120 160 230 / .14),transparent 70%)}
 .msh-curtain__half--l .msh-curtain__face{left:0}
 .msh-curtain__half--r .msh-curtain__face{right:0}
-.msh-curtain__count{display:flex;align-items:center;gap:12px;font:400 12px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.2em;color:#f5f0e699}
-.msh-curtain__count b{font-weight:700;color:#f5f0e6}
+.msh-curtain__count{display:flex;align-items:center;gap:12px;font:400 12px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.2em;color:#0b163080}
+.msh-curtain__count b{font-weight:700;color:#0b1630}
 .msh-curtain__count i{display:block;width:42px;height:1px;background:linear-gradient(90deg,#ff8a4c,#f43f6e)}
 .msh-curtain__title{font:300 clamp(64px,12vw,176px)/.86 var(--sans,system-ui);letter-spacing:-.065em;white-space:nowrap;
   transform:scale(calc(1 + var(--o) * .18));opacity:calc(1 - var(--o) * .6)}
-.msh-curtain__line{max-width:36ch;font:400 clamp(14px,1.2vw,17px)/1.45 var(--sans,system-ui);color:#f5f0e6b3}
-.msh-curtain__cue{display:flex;align-items:center;gap:10px;margin-top:clamp(6px,2vh,22px);font:400 11px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:#f5f0e680}
+.msh-curtain__line{max-width:36ch;font:400 clamp(14px,1.2vw,17px)/1.45 var(--sans,system-ui);color:#33415e}
+.msh-curtain__cue{display:flex;align-items:center;gap:10px;margin-top:clamp(6px,2vh,22px);font:400 11px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:#0b163070}
 .msh-curtain__arrow{font-size:15px;letter-spacing:0;animation:msh-bob 1.6s ease-in-out infinite}
 @keyframes msh-bob{50%{transform:translateY(5px)}}
 .msh-curtain__face>*{transition:opacity .9s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1),letter-spacing 1.4s cubic-bezier(.16,1,.3,1)}

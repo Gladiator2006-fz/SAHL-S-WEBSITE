@@ -1,5 +1,5 @@
 import CopyEmail from './CopyEmail';
-import LunarJourney from './LunarJourney';
+import Journey from './Journey';
 import SolarApproach from './SolarApproach';
 import BuildRows from './BuildRows';
 import Globe from './Globe';
@@ -92,7 +92,7 @@ export function JourneySection() {
   return (
     <section className="leg" id="journey" aria-labelledby="journey-h">
       <div className="wrap panel panel--code panel--journey">
-        <LunarJourney />
+        <Journey />
       </div>
     </section>
   );
