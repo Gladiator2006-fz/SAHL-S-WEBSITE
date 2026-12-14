@@ -38,7 +38,7 @@ export default function HeroVideo() {
 
   return (
     <>
-      <video ref={ref} className={`hero__video${paused ? ' is-still' : ''}`} src="/video/sunset-ship.mp4" muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
+      <video ref={ref} className={`hero__video${paused ? ' is-still' : ''}`} src="/video/sunset-ship.mp4" poster="/video/sunset-ship-poster.webp" muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
       <button type="button" className="hero__pause" onClick={toggle} aria-pressed={paused} aria-label={paused ? 'Play the background film' : 'Pause the background film'}>
         {paused
           ? <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor" /></svg>

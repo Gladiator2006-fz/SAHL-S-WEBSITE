@@ -48,12 +48,12 @@ export interface MultiplaneScrollHeroProps {
 }
 
 /* scroll distances, in screen heights: a slide arriving, a beat before its content moves, a beat after */
-const ENTER = 0.9;
+const ENTER = 0.75;
 const PAUSE = 0.2;
-const REST = 0.45;
+const REST = 0.3;
 /* each slide arrives behind a curtain with its name: it holds closed, then parts down the middle */
-const HOLD = 0.35;
-const OPEN = 0.8;
+const HOLD = 0.15;
+const OPEN = 0.55;
 /** Opacity only covers the first part of a plane's journey, so overlapping planes stay solid. */
 const fadeSpan = 0.2;
 /** Seconds for the painted scene to close half the gap to the scroll position. */
@@ -265,11 +265,14 @@ export function MultiplaneScrollHero({
     scrollers.forEach(scroller => observer.observe(scroller.firstElementChild!));
 
     const hashed = cards.findIndex(card => `#${card.dataset.slide}` === window.location.hash);
+    // sections that size themselves after their first render change the slide positions: land again once settled
+    const settle = hashed >= 0 ? window.setTimeout(() => jump(hashed, "instant"), 450) : 0;
     if (hashed >= 0) jump(hashed, "instant");
 
     return () => {
       observer.disconnect();
       window.clearTimeout(timer);
+      window.clearTimeout(settle);
       cancelAnimationFrame(frame);
       trigger.kill();
       scrollers.forEach((scroller, i) => scroller.removeEventListener("scroll", onCardScroll[i]));
@@ -283,12 +286,6 @@ export function MultiplaneScrollHero({
     };
   }, [slides.length, planes.length]);
 
-  const togglePeek = () => {
-    peeking.current = !peek;
-    setPeek(!peek);
-    controls.current?.repaint();
-  };
-  const last = current === slides.length - 1;
 
   return (
     <div className={["msh-root", className].filter(Boolean).join(" ")}
@@ -327,14 +324,6 @@ export function MultiplaneScrollHero({
           <div className="msh-overlay">
             <ProgressiveBlur side="bottom" strength={7} tint={false} style={{ height: "var(--msh-bar, 86px)" }} />
             <div className="msh-bottom">
-              <div className="msh-cue">
-                <span className="msh-arrow" data-up={last} aria-hidden="true">↓</span>
-                <span>{last ? "Scroll up to rebuild" : "Scroll to assemble"}</span>
-              </div>
-              <button type="button" className="msh-view" aria-pressed={peek} onClick={togglePeek}>
-                <span>{peek ? "Back to the section" : "View composition"}</span>
-                <span className="msh-frame" aria-hidden="true" />
-              </button>
               <nav className="msh-depths" aria-label="Slides">
                 <span className="msh-count" aria-label={`Slide ${current + 1} of ${slides.length}`}>
                   <b>{pad(current + 1)}</b><span>/</span>{pad(slides.length)}
@@ -365,10 +354,10 @@ const STYLE = `
 .msh-root{--msh-margin:clamp(22px,4.3vw,78px);--msh-paper:#f5f0e6;position:relative;width:100%;-webkit-font-smoothing:antialiased;color:var(--msh-paper)}
 .msh-root *{box-sizing:border-box}
 .msh-deck{position:relative;width:100%}
-.msh-viewport{position:sticky;top:0;width:100%;height:100svh;overflow:clip;isolation:isolate;background:#c9d3d6}
+.msh-viewport{position:sticky;top:0;width:100%;height:100svh;overflow:clip;isolation:isolate;background:transparent}
 .msh-art,.msh-overlay,.msh-plane,.msh-cards{position:absolute;inset:0}
 .msh-art{pointer-events:none}
-.msh-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(6 14 22 / .7),rgb(6 14 22 / .56) 45%,rgb(6 14 22 / .72));transition:opacity .45s}
+.msh-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 12 28 / .55),rgb(8 12 28 / .28) 45%,rgb(8 12 28 / .6));transition:opacity .45s}
 [data-peek] .msh-art::after{opacity:0}
 .msh-plane{transform-origin:50% 72%;will-change:transform,opacity}
 .msh-plane img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--msh-focus,50% 50%);user-select:none}
@@ -409,7 +398,7 @@ const STYLE = `
 .msh-view{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:36px;padding:7px 15px;border:1px solid #f5f0e655;border-radius:30px;color:var(--msh-paper);background:#0b14201f;font-size:12px;font-weight:550}
 .msh-view:hover{background:#f5f0e622}
 .msh-frame{width:12px;height:12px;background:linear-gradient(currentColor,currentColor) top left/5px 1.5px,linear-gradient(currentColor,currentColor) top left/1.5px 5px,linear-gradient(currentColor,currentColor) bottom right/5px 1.5px,linear-gradient(currentColor,currentColor) bottom right/1.5px 5px;background-repeat:no-repeat}
-.msh-bottom{z-index:11;position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:var(--msh-margin);height:calc(78px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(0deg,#141a2bd9,#141a2b00)}
+.msh-bottom{z-index:11;position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding-inline:var(--msh-margin);height:calc(78px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(0deg,#141a2bd9,#141a2b00)}
 .msh-bottom::before{content:"";position:absolute;top:0;left:var(--msh-margin);right:var(--msh-margin);border-top:1px solid #f2eee563}
 .msh-cue,.msh-depths,.msh-stops,.msh-count{display:flex;align-items:center}
 .msh-cue{gap:10px;font-size:12px;font-weight:550;white-space:nowrap}
@@ -436,7 +425,6 @@ const STYLE = `
   .msh-depths{gap:10px}.msh-stop{width:28px}
 }
 @media (max-aspect-ratio:1/2) and (max-width:600px){
-  .msh-viewport{background:#1d2331}
   .msh-art{top:calc(50% - 72vw + 20px);bottom:auto;height:144vw;overflow:hidden}
   .msh-plane img{object-position:var(--msh-phone-focus,50% 50%)}
 }
