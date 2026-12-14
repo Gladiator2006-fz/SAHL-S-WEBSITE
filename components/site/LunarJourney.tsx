@@ -3,6 +3,7 @@
 // Changes from the source file: no own top nav or page shell (the site has them), one h1 per page,
 // the canvas rests off screen and under reduced motion.
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { usePinned } from './usePinned';
 
 /**
  * Exact 5-stop editorial journey data + Lunar Tides metadata.
@@ -741,185 +742,76 @@ function LunarTidesCanvas({ activeStage }) {
   );
 }
 
+/** A small moon in its phase: lit fraction f, waxing from the right. */
+function MoonGlyph({ f }) {
+  const r = 9;
+  const rx = Math.abs(1 - 2 * f) * r;
+  const lit = f >= 0.99
+    ? <circle r={r} className="jr-moon__lit" />
+    : <path className="jr-moon__lit" d={`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx} ${r} 0 0 ${f < 0.5 ? 0 : 1} 0 ${-r}Z`} />;
+  return (
+    <svg className="jr-moon" viewBox="-11 -11 22 22" aria-hidden="true">
+      <circle r={r} className="jr-moon__dark" />
+      {lit}
+    </svg>
+  );
+}
+
 /**
- * Main Application: Sahl Anser's Portfolio "Journey" Section — Lunar Tides Edition.
+ * Journey: the moon over the water fills the whole card, and the five turns ride across it one screen
+ * at a time. The period of each turn slides by in giant outline type, the moon changes phase, the
+ * tide changes with it.
  */
 export default function LunarJourney() {
-  const [activeStage, setActiveStage] = useState(0);
-  const stopRefs = useRef([]);
-
-  // Observe right-column stops on scroll (threshold 0.5)
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = Number(entry.target.getAttribute('data-stage-index'));
-            if (!Number.isNaN(idx)) {
-              setActiveStage(idx);
-            }
-          }
-        });
-      },
-      {
-        threshold: 0.5,
-      }
-    );
-
-    stopRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const handleSelectStage = useCallback((idx) => {
-    setActiveStage(idx);
-    const target = stopRefs.current[idx];
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, []);
-
-  const currentStage = JOURNEY_STAGES[activeStage] ?? JOURNEY_STAGES[0];
-  const isDark = currentStage.isDarkSky;
+  const stage = useRef(null);
+  const { outer, active, height, room, jump } = usePinned(JOURNEY_STAGES.length, (p) => {
+    stage.current?.style.setProperty('--p', p.toFixed(4));
+  });
+  const current = JOURNEY_STAGES[active] ?? JOURNEY_STAGES[0];
+  const n = JOURNEY_STAGES.length;
 
   return (
-    <div className="tw text-[#0F172A] antialiased selection:bg-[#D97706]/15 selection:text-[#0F172A]">
-      {/* Main Journey Section */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-20 pb-28">
-        {/* Section Header */}
-        <div className="max-w-2xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <span className="w-6 h-[1.5px] bg-[#D97706]" />
-            <span className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#64748B]">
-              TRAJECTORY
-            </span>
-          </div>
+    <div className="jr" ref={outer} style={{ height: room }}>
+      <div className="jr__stage" ref={stage} style={{ height: height || undefined, '--n': n }} data-dark={current.isDarkSky}>
+        <div className="jr__sky"><LunarTidesCanvas activeStage={active} /></div>
+        <div className="jr__scrim" aria-hidden="true" />
 
-          <h2 id="journey-h" className="text-4xl sm:text-5xl md:text-[52px] font-semibold tracking-[-0.03em] leading-[1.06] text-[#0F172A] mb-4">
-            Five turns. Nothing wasted.
-          </h2>
-
-          <p className="text-base sm:text-lg text-[#64748B] leading-relaxed max-w-xl">
-            From medical prep to shipping ML for international cricket—every stop sharpened how I build.
-          </p>
+        <div className="jr__track" aria-hidden="true">
+          {JOURNEY_STAGES.map((s) => <span key={s.id}>{s.period}</span>)}
         </div>
 
-        {/* Two-Column Desktop Layout (5 / 7 Split) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          {/* Left Column: Sticky Museum-Frame Lunar Tides Canvas */}
-          <div className="lg:col-span-5 sticky top-20 lg:top-[84px] z-20">
-            <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/5] rounded-2xl overflow-hidden border border-[#0F172A]/[0.1] shadow-[0_24px_60px_-28px_rgba(15,23,42,0.22)] bg-[#0F172A]">
-              {/* Full-Bleed 60fps Canvas */}
-              <LunarTidesCanvas activeStage={activeStage} />
+        <header className="jr__head">
+          <p className="jr__kicker"><i />Trajectory</p>
+          <h2 id="journey-h">Five turns. <em>Nothing wasted.</em></h2>
+        </header>
 
-              {/* Top-Left: Frosted Glass Stage Pill */}
-              <div className="pointer-events-none absolute top-4 left-4 z-10">
-                <div
-                  className={`inline-flex items-center gap-2 rounded-full backdrop-blur-md px-3.5 py-1.5 border transition-colors duration-500 ${
-                    isDark
-                      ? 'bg-[#0F172A]/45 border-white/15 text-white'
-                      : 'bg-white/75 border-[#0F172A]/10 text-[#0F172A]'
-                  }`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
-                  <span className="font-mono text-[11px] font-medium tracking-tight">
-                    {currentStage.indexLabel} / 05 · {currentStage.moonName}
-                  </span>
-                </div>
-              </div>
+        <p className="jr__count" aria-hidden="true">
+          <b>{current.indexLabel}</b><span>/ 0{n}</span>
+        </p>
 
-              {/* Bottom Bar: Micro-Label (Left) + 01–05 Pill Buttons (Right) */}
-              <div className="absolute inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-between gap-2">
-                <span className="pointer-events-none font-mono text-[10px] tracking-[0.14em] uppercase text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
-                  {currentStage.microLabel}
-                </span>
+        <ol className="jr__reel">
+          {JOURNEY_STAGES.map((s, i) => (
+            <li key={s.id} className="jr__turn" data-on={i === active} aria-current={i === active ? 'step' : undefined}>
+              <p className="jr__meta"><span>{s.period}</span><span>{s.moonName}</span></p>
+              <h3>{s.title}</h3>
+              <p className="jr__body">{s.body}</p>
+            </li>
+          ))}
+        </ol>
 
-                <div
-                  className="inline-flex items-center gap-1 rounded-full bg-[#0F172A]/55 backdrop-blur-md border border-white/15 p-1"
-                  role="tablist"
-                  aria-label="Lunar Tides stage selector"
-                >
-                  {JOURNEY_STAGES.map((stage, idx) => {
-                    const isActive = idx === activeStage;
-                    return (
-                      <button
-                        key={stage.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => handleSelectStage(idx)}
-                        className={`px-2 py-0.5 rounded-full font-mono text-[10px] transition-all cursor-pointer ${
-                          isActive
-                            ? 'bg-[#D97706] text-white font-semibold shadow-xs'
-                            : 'text-white/75 hover:text-white hover:bg-white/10'
-                        }`}
-                      >
-                        {stage.indexLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
+        <nav className="jr__phases" aria-label="Journey turns">
+          <span className="jr__rail" aria-hidden="true"><i /></span>
+          {JOURNEY_STAGES.map((s, i) => (
+            <button key={s.id} type="button" data-on={i === active} aria-current={i === active ? 'step' : undefined}
+              aria-label={`${s.indexLabel}, ${s.title}`} onClick={() => jump(i)}>
+              <MoonGlyph f={STAGE_PRESETS[i].moonPhase} />
+              <span className="jr__tip">{s.indexLabel}</span>
+            </button>
+          ))}
+        </nav>
 
-          {/* Right Column: 5 Editorial Journey Stops */}
-          <div className="lg:col-span-7 lg:pl-4 pb-12 lg:pb-[20vh]">
-            {JOURNEY_STAGES.map((stage, idx) => {
-              const isActive = idx === activeStage;
-              return (
-                <article
-                  key={stage.id}
-                  ref={(el) => {
-                    stopRefs.current[idx] = el;
-                  }}
-                  data-stage-index={idx}
-                  onClick={() => handleSelectStage(idx)}
-                  className={`group cursor-pointer relative pl-5 sm:pl-6 py-10 lg:py-0 lg:min-h-[60vh] flex flex-col justify-center border-b border-[#0F172A]/[0.06] lg:border-none transition-opacity duration-500 ${
-                    isActive ? 'opacity-100' : 'opacity-30 hover:opacity-60'
-                  }`}
-                >
-                  {/* Warm Gold Accent Indicator for Active Stop */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-0 top-10 bottom-10 lg:top-1/2 lg:-translate-y-1/2 lg:h-24 w-[2px] rounded-full transition-all duration-500 ${
-                      isActive
-                        ? 'bg-[#D97706] opacity-100'
-                        : 'bg-[#0F172A]/15 opacity-0 group-hover:opacity-40'
-                    }`}
-                  />
-
-                  {/* Stage Index + Period */}
-                  <div className="flex items-center gap-3 mb-4">
-                    <span
-                      className={`inline-flex items-center justify-center rounded-full px-2.5 py-0.5 font-mono text-xs font-medium transition-colors duration-300 ${
-                        isActive
-                          ? 'bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#D97706]/30'
-                          : 'bg-[#0F172A]/[0.06] text-[#64748B]'
-                      }`}
-                    >
-                      {stage.indexLabel}
-                    </span>
-                    <span className="font-mono text-xs tracking-wider uppercase text-[#64748B]">
-                      {stage.period}
-                    </span>
-                  </div>
-
-                  {/* Stop Headline */}
-                  <h3 className="text-2xl sm:text-3xl md:text-[34px] font-semibold tracking-[-0.025em] leading-[1.15] text-[#0F172A] mb-3.5">
-                    {stage.title}
-                  </h3>
-
-                  {/* Stop Body */}
-                  <p className="text-base sm:text-[17px] text-[#475569] leading-[1.7] max-w-xl">
-                    {stage.body}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
+        <div className="jr__ticker" aria-hidden="true">
+          <div>{[0, 1].map((k) => <span key={k}>{JOURNEY_STAGES.map((s) => s.microLabel).join('  ✦  ')}  ✦  </span>)}</div>
         </div>
       </div>
     </div>

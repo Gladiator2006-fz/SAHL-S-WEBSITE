@@ -4,6 +4,7 @@
 // the canvas rests off screen and under reduced motion.
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { EMAIL } from './content';
+import { usePinned } from './usePinned';
 
 /**
  * Four opinionated engineering laws mapped to the 4 stages of The Solar Conversion Pipeline.
@@ -722,283 +723,108 @@ function SolarPipelineCanvas({ targetProgressRef, railFillRef }) {
   );
 }
 
+const INK = ['#1f1300', '#ffffff', '#ffffff', '#ffffff'];
+const SLAB = [
+  'linear-gradient(135deg, #FFC53D 0%, #F59E0B 45%, #EA580C 100%)',
+  'linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1E3A8A 100%)',
+  'linear-gradient(135deg, #34D399 0%, #059669 55%, #064E3B 100%)',
+  'linear-gradient(135deg, #FB7185 0%, #F43F5E 50%, #9F1239 100%)',
+];
+
+const unit = (v) => Math.max(0, Math.min(1, v));
+
 /**
- * Main Application: Sahl Anser's "How I build." (Approach) — The Solar Conversion Pipeline.
+ * Approach: four laws as four slabs of colour that slam in over one another, the older ones sinking
+ * back into the stack. The solar pipeline keeps running in a porthole above the stack, following
+ * the same scroll, from raw light to the lit screen.
  */
 export default function SolarApproach() {
-  const [activeStage, setActiveStage] = useState(0);
-  const stopRefs = useRef([]);
   const targetProgressRef = useRef(0);
   const railFillRef = useRef(null);
+  const slabs = useRef([]);
+  const stage = useRef(null);
+  const n = STAGES.length;
 
-  // Continuous scroll listener mapping the 4 right-column stops to a smooth 0.0 -> 3.0 progress
-  useEffect(() => {
-    const updateScrollProgress = () => {
-      const els = stopRefs.current;
-      if (!els[0] || !els[STAGES.length - 1]) return;
+  const { outer, active, height, room, jump } = usePinned(n, (p) => {
+    targetProgressRef.current = p;
+    stage.current?.style.setProperty('--p', p.toFixed(4));
+    slabs.current.forEach((el, i) => {
+      if (!el) return;
+      const enter = i ? unit(p - (i - 1)) : 1;
+      const e = 1 - (1 - enter) ** 3;
+      const sink = unit(p - i);
+      const y = (1 - e) * 104;
+      const rot = (1 - e) * 7 - sink * 2.5;
+      const scale = 1 - sink * 0.09;
+      el.style.transform = `translate3d(0, ${y.toFixed(2)}%, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      el.style.filter = sink > 0.001 ? `brightness(${(1 - sink * 0.45).toFixed(3)}) saturate(${(1 - sink * 0.3).toFixed(3)})` : '';
+      el.style.visibility = enter <= 0 ? 'hidden' : 'visible';
+    });
+  });
 
-      const viewportMid = window.innerHeight * 0.48;
-      const centers = els.map((el) => {
-        const rect = el.getBoundingClientRect();
-        return rect.top + rect.height * 0.5;
-      });
-
-      let progress = 0;
-      if (viewportMid <= centers[0]) {
-        progress = 0;
-      } else if (viewportMid >= centers[centers.length - 1]) {
-        progress = STAGES.length - 1;
-      } else {
-        for (let i = 0; i < centers.length - 1; i++) {
-          if (viewportMid >= centers[i] && viewportMid <= centers[i + 1]) {
-            const span = Math.max(1, centers[i + 1] - centers[i]);
-            progress = i + (viewportMid - centers[i]) / span;
-            break;
-          }
-        }
-      }
-
-      targetProgressRef.current = progress;
-      const nearest = Math.max(0, Math.min(STAGES.length - 1, Math.round(progress)));
-      setActiveStage((prev) => (prev !== nearest ? nearest : prev));
-    };
-
-    updateScrollProgress();
-    window.addEventListener('scroll', updateScrollProgress, { passive: true });
-    window.addEventListener('resize', updateScrollProgress, { passive: true });
-
-    return () => {
-      window.removeEventListener('scroll', updateScrollProgress);
-      window.removeEventListener('resize', updateScrollProgress);
-    };
-  }, []);
-
-  const handleJumpToStage = useCallback((idx) => {
-    setActiveStage(idx);
-    targetProgressRef.current = idx;
-    const targetEl = stopRefs.current[idx];
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, []);
-
-  const current = STAGES[activeStage];
+  const current = STAGES[active];
 
   return (
-    <div className="tw text-[#0F172A] antialiased selection:bg-[#0F172A] selection:text-white">
-      {/* Main Approach Section */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-20 pb-24">
-        {/* Section Header */}
-        <div className="max-w-2xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <span
-              className="w-6 h-[1.5px] transition-colors duration-500"
-              style={{ backgroundColor: current.accent }}
-            />
-            <span className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#64748B]">
-              APPROACH
-            </span>
+    <div className="ap-wrap">
+      <div className="ap" ref={outer} style={{ height: room }}>
+        <div className="ap__stage" ref={stage} style={{ height: height || undefined, '--accent': current.accent }}>
+          {STAGES.map((s, i) => (
+            <article key={s.id} ref={(el) => { slabs.current[i] = el; }} className="ap__slab" data-on={i === active}
+              aria-current={i === active ? 'step' : undefined}
+              style={{ background: SLAB[i], color: INK[i], zIndex: i + 1 }}>
+              <div className="ap__giant" aria-hidden="true">
+                <div>{[0, 1].map((k) => <span key={k}>{`${s.layer} ✺ ${s.layer} ✺ `}</span>)}</div>
+              </div>
+              <div className="ap__copy">
+                <p className="ap__n" aria-hidden="true">{s.index}</p>
+                <p className="ap__meta"><span>Law {s.index}</span><span>{s.layer}</span><span>{s.telemetry}</span></p>
+                <h3>{s.title}</h3>
+                <p className="ap__body">{s.body}</p>
+                <ul className="ap__tags">{s.tags.split(' · ').map((t) => <li key={t}>{t}</li>)}</ul>
+              </div>
+            </article>
+          ))}
+
+          <header className="ap__head">
+            <p>Approach · four laws</p>
+            <h2 id="approach-h">How I build.</h2>
+          </header>
+
+          <div className="ap__port" aria-hidden="true">
+            <svg className="ap__ring" viewBox="0 0 200 200">
+              <defs><path id="ap-ring" d="M100 100m-88 0a88 88 0 1 1 176 0a88 88 0 1 1-176 0" /></defs>
+              <text><textPath href="#ap-ring" textLength="548" lengthAdjust="spacing">SIGNAL ✺ MODEL ✺ SYSTEM ✺ INTERFACE ✺ SIGNAL ✺ MODEL ✺ SYSTEM ✺ INTERFACE ✺</textPath></text>
+            </svg>
+            <div className="ap__lens">
+              <SolarPipelineCanvas targetProgressRef={targetProgressRef} railFillRef={railFillRef} />
+            </div>
+            <span className="ap__chip">{current.microLabel}</span>
           </div>
 
-          <h2 id="approach-h" className="text-4xl sm:text-5xl md:text-[54px] font-semibold tracking-tight leading-[1.05] text-[#0F172A] mb-4">
-            How I build.
-          </h2>
+          <span className="ap__rail" aria-hidden="true"><i ref={railFillRef} /></span>
 
-          <p className="text-base sm:text-lg text-[#64748B] leading-relaxed max-w-xl">
-            Four rules I keep on every build—from noisy raw data up to the screen someone actually touches.
-          </p>
+          <nav className="ap__laws" aria-label="The four laws">
+            {STAGES.map((s, i) => (
+              <button key={s.id} type="button" data-on={i === active} aria-current={i === active ? 'step' : undefined}
+                onClick={() => jump(i)} aria-label={`Law ${s.index}, ${s.title}`}>
+                <b>{s.index}</b><span>{s.layer}</span>
+              </button>
+            ))}
+          </nav>
         </div>
-
-        {/* Two-Column Desktop Layout (5 / 7 Split, gap-12) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Sticky Solar Conversion Pipeline Canvas */}
-          <div className="lg:col-span-5 sticky top-20 lg:top-24 z-20">
-            <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/5] rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#0F172A]/[0.08] shadow-[0_24px_60px_-30px_rgba(15,23,42,0.14)]">
-              {/* 60fps Continuous Vertical World Canvas */}
-              <SolarPipelineCanvas
-                targetProgressRef={targetProgressRef}
-                railFillRef={railFillRef}
-              />
-
-              {/* Top-Left: Active Stage Pill Badge */}
-              <div className="pointer-events-none absolute top-4 left-4 z-10">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/88 backdrop-blur-md border border-[#0F172A]/[0.08] px-3 py-1.5 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
-                  <span
-                    className="w-2 h-2 rounded-full animate-pulse transition-colors duration-500"
-                    style={{ backgroundColor: current.accent }}
-                  />
-                  <span className="font-mono text-[11px] font-medium tracking-tight text-[#0F172A]">
-                    {current.index} / 04 · {current.layer}
-                  </span>
-                </div>
-              </div>
-
-              {/* Top-Right: Live Monospace Telemetry Readout */}
-              <div className="pointer-events-none absolute top-4 right-4 z-10 hidden sm:block">
-                <div className="inline-flex items-center rounded-full bg-white/85 backdrop-blur-md border border-[#0F172A]/[0.08] px-3 py-1.5">
-                  <span className="font-mono text-[10px] tracking-[0.06em] text-[#475569]">
-                    {current.telemetry}
-                  </span>
-                </div>
-              </div>
-
-              {/* Right Inner Edge: Ultra-Thin Vertical Energy Progress Rail */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-16 bottom-16 w-[3px] rounded-full bg-[#0F172A]/[0.08] overflow-hidden z-10"
-              >
-                <div
-                  ref={railFillRef}
-                  className="w-full rounded-full transition-colors duration-500"
-                  style={{
-                    height: '4%',
-                    backgroundColor: current.accent,
-                  }}
-                />
-              </div>
-
-              {/* Bottom Bar: Micro-Label (Left) + 01–04 Pill Buttons (Right) */}
-              <div className="absolute inset-x-4 bottom-4 z-10 flex items-center justify-between gap-2">
-                <span className="pointer-events-none font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-[#64748B] bg-[#FAF7F2]/80 backdrop-blur-xs px-2 py-1 rounded-md">
-                  {current.microLabel}
-                </span>
-
-                <div
-                  className="inline-flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-md border border-[#0F172A]/[0.08] p-1 shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
-                  role="tablist"
-                  aria-label="Solar pipeline stage selector"
-                >
-                  {STAGES.map((stage, idx) => {
-                    const isActive = idx === activeStage;
-                    return (
-                      <button
-                        key={stage.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => handleJumpToStage(idx)}
-                        className="px-2.5 py-0.5 rounded-full font-mono text-[10px] transition-all cursor-pointer"
-                        style={{
-                          backgroundColor: isActive ? stage.accent : 'transparent',
-                          color: isActive ? '#FFFFFF' : '#64748B',
-                          fontWeight: isActive ? 600 : 500,
-                        }}
-                      >
-                        {stage.index}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: 4 Scroll Stops */}
-          <div className="lg:col-span-7 lg:pl-4 pb-8 lg:pb-[16vh]">
-            {STAGES.map((stage, idx) => {
-              const isActive = idx === activeStage;
-              return (
-                <article
-                  key={stage.id}
-                  ref={(el) => {
-                    stopRefs.current[idx] = el;
-                  }}
-                  onClick={() => handleJumpToStage(idx)}
-                  className={`group cursor-pointer relative pl-5 sm:pl-6 py-10 lg:py-0 lg:min-h-[68vh] flex flex-col justify-center border-b border-[#0F172A]/[0.08] lg:border-none transition-opacity duration-500 ${
-                    isActive ? 'opacity-100' : 'opacity-30 hover:opacity-65'
-                  }`}
-                >
-                  {/* Active Vertical Accent Indicator */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 top-10 bottom-10 lg:top-1/2 lg:-translate-y-1/2 lg:h-24 w-[2px] rounded-full transition-all duration-500"
-                    style={{
-                      backgroundColor: isActive ? stage.accent : 'rgba(15, 23, 42, 0.12)',
-                      opacity: isActive ? 1 : 0,
-                    }}
-                  />
-
-                  {/* Index Pill + Layer Label */}
-                  <div className="flex items-center gap-3 mb-4">
-                    <span
-                      className="inline-flex items-center justify-center rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold transition-colors duration-300"
-                      style={{
-                        backgroundColor: isActive ? stage.pillBg : 'rgba(15, 23, 42, 0.06)',
-                        color: isActive ? stage.pillText : '#64748B',
-                      }}
-                    >
-                      {stage.index}
-                    </span>
-                    <span className="font-mono text-xs tracking-[0.14em] uppercase text-[#64748B]">
-                      LAYER: {stage.layer}
-                    </span>
-                  </div>
-
-                  {/* Principle Headline */}
-                  <h3 className="text-2xl sm:text-3xl md:text-[34px] font-semibold tracking-tight leading-[1.15] text-[#0F172A] mb-3.5">
-                    {stage.title}
-                  </h3>
-
-                  {/* Principle Body */}
-                  <p className="text-base sm:text-[17px] text-[#475569] leading-[1.7] max-w-xl mb-5">
-                    {stage.body}
-                  </p>
-
-                  {/* Subtle Monospace Tags */}
-                  <div className="font-mono text-xs tracking-[0.06em] text-[#64748B]">
-                    {stage.tags}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Hairline "Now" Status Strip & Closing CTA */}
-        <footer className="mt-16 sm:mt-20 pt-9 border-t border-[#0F172A]/[0.08]">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-8 pb-10 border-b border-[#0F172A]/[0.08] text-sm">
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#94A3B8] mb-1">
-                Building
-              </div>
-              <div className="font-medium text-[#0F172A] flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
-                Log Anomaly Detection <span className="text-[#64748B] font-normal">(Flagship)</span>
-              </div>
-            </div>
-
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#94A3B8] mb-1">
-                Based in
-              </div>
-              <div className="font-medium text-[#0F172A]">Bengaluru, India</div>
-            </div>
-
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#94A3B8] mb-1">
-                Open to
-              </div>
-              <div className="font-medium text-[#0F172A]">
-                Founding AI roles &amp; selective 0 → 1 builds
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#0F172A]">
-              Have something hard worth building?
-            </h3>
-
-            <a
-              href={EMAIL}
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#0F172A] text-white px-6 py-3 text-sm font-medium hover:bg-[#1E293B] transition-all shrink-0"
-            >
-              <span>Email me</span>
-              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-            </a>
-          </div>
-        </footer>
       </div>
+
+      <footer className="ap__foot">
+        <dl>
+          <div><dt>Building</dt><dd><i />Log Anomaly Detection <small>(Flagship)</small></dd></div>
+          <div><dt>Based in</dt><dd>Bengaluru, India</dd></div>
+          <div><dt>Open to</dt><dd>Founding AI roles &amp; selective 0 → 1 builds</dd></div>
+        </dl>
+        <div className="ap__cta">
+          <h3>Have something hard worth building?</h3>
+          <a href={EMAIL}>Email me <span aria-hidden="true">→</span></a>
+        </div>
+      </footer>
     </div>
   );
 }
