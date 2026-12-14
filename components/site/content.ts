@@ -83,40 +83,60 @@ export const CLIENT_SITES: ClientSite[] = [
   },
 ];
 
-export type Build = { name: string; what: string; stack: string; status: string; href?: string };
+export type Build = {
+  name: string;
+  what: string;
+  behind: string;
+  stack: string;
+  status: 'Shipped' | 'In Progress';
+  mock: 'log' | 'procure' | 'truth' | 'crop' | 'federated';
+  flagship?: boolean;
+  href?: string;
+};
 
 export const BUILDS: Build[] = [
   {
+    name: 'Log Anomaly Detection',
+    what: 'An infrastructure intelligence engine that monitors live server logs, surfaces silent anomalies in real time, and pinpoints root causes before they cascade into production outages.',
+    behind: 'A machine-learning pipeline to find unusual patterns in application and server logs. I am defining its architecture now.',
+    stack: 'Python, machine learning',
+    status: 'In Progress',
+    mock: 'log',
+    flagship: true,
+    href: `${GITHUB}/Log-Anomaly-Detection`,
+  },
+  {
     name: 'Procure AI',
-    what: 'A procurement app that ranks vendors on price, rating and delivery time, with GPT-4o-mini recommending a pick and payments noted on Algorand TestNet.',
+    what: 'Ranks vendors by price, speed, and reliability, then logs the settlement on-chain.',
+    behind: 'A procurement app that ranks vendors on price, rating and delivery time, with GPT-4o-mini recommending a pick and payments noted on Algorand TestNet.',
     stack: 'React, Node.js, Express, Supabase, OpenAI API, Algorand',
-    status: 'Built',
+    status: 'Shipped',
+    mock: 'procure',
     href: `${GITHUB}/ProcureAI`,
   },
   {
     name: 'TruthSeeker AI',
-    what: 'Checks a claim against search engines, Wikipedia and news sources, and shows the evidence it found.',
+    what: 'Verifies claims against live search, news, and reference sources with cited evidence.',
+    behind: 'Checks a claim against search engines, Wikipedia and news sources, and shows the evidence it found.',
     stack: 'React, Node.js, Python, NLP, scikit-learn',
-    status: 'Built',
+    status: 'Shipped',
+    mock: 'truth',
   },
   {
     name: 'CropSense AI',
-    what: 'A crop-monitoring dashboard: fruit detection and ripeness from photos, yield estimates, live weather and soil inputs.',
+    what: 'Estimates fruit count, ripeness, and harvest yield from field photos and live weather data.',
+    behind: 'A crop-monitoring dashboard: fruit detection and ripeness from photos, yield estimates, live weather and soil inputs.',
     stack: 'Python, Streamlit, PyTorch, YOLOv8, OpenCV',
-    status: 'Built',
+    status: 'Shipped',
+    mock: 'crop',
   },
   {
-    name: 'Log anomaly detection',
-    what: 'A machine-learning pipeline to find unusual patterns in application and server logs. I am defining its architecture now.',
-    stack: 'Python, machine learning',
-    status: 'In progress',
-    href: `${GITHUB}/Log-Anomaly-Detection`,
-  },
-  {
-    name: 'Rare-disease federated learning',
-    what: 'Research: predicting rare genetic diseases across separate datasets without pooling the data, with graph neural networks and few-shot learning.',
+    name: 'Rare-Disease Federated Learning',
+    what: 'Trains diagnostic models across separate hospital datasets without moving patient records.',
+    behind: 'Research: predicting rare genetic diseases across separate datasets without pooling the data, with graph neural networks and few-shot learning.',
     stack: 'Python, PyTorch, GNNs',
-    status: 'Research',
+    status: 'In Progress',
+    mock: 'federated',
   },
 ];
 

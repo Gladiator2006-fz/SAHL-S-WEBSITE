@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Cormorant_Garamond, Geist, Geist_Mono } from 'next/font/google';
-import './tailwind.css';
+import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 
-const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--ff-display', display: 'swap' });
-const sans = Geist({ subsets: ['latin'], variable: '--ff-sans', display: 'swap' });
+const sans = Geist({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--ff-sans', display: 'swap' });
+const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--ff-display', display: 'swap' });
 const mono = Geist_Mono({ subsets: ['latin'], weight: ['400'], variable: '--ff-mono', display: 'swap', preload: false });
 
-const TITLE = 'Sahl Anser Masool: from NEET to neural nets';
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'italic', variable: '--ff-serif', display: 'swap' });
+
+const TITLE = 'Sahl Anser Masool: Hype fades fast. I ship what lasts.';
 const DESCRIPTION =
-  'Sahl Anser Masool studied biology for NEET, then switched to AI. A final-year AI and ML student in Bengaluru who builds web apps with trained models inside.';
+  'Sahl started in biology, then moved into AI. A final-year AI and ML student in Bengaluru who builds web apps with trained models inside.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -25,18 +26,16 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0B1424',
-  colorScheme: 'dark',
+  themeColor: '#2a7fe0',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${display.variable} ${mono.variable} ${serif.variable}`}>
       <head>
         <meta property="og:image" content="/share.jpg" />
-        {/* a returning visitor (this tab already opened the door) skips it, before the first paint */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('entered')==='1')document.documentElement.classList.add('entered')}catch(e){}" }} />
-        <link rel="preload" as="image" href="/art/door.webp" imageSrcSet="/art/door-m.webp 1200w, /art/door.webp 2400w" imageSizes="100vw" fetchPriority="high" />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('sahl-door')==='1')document.documentElement.classList.add('is-in')}catch(e){}" }} />
       </head>
       <body>{children}</body>
     </html>

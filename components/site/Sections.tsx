@@ -1,181 +1,119 @@
-import Photo, { findPhoto } from './Photo';
-import JourneyMorph from './JourneyMorph';
-import LivingPaint from './LivingPaint';
-import Figure from './Figure';
-import EmailCopy from './EmailCopy';
-import { CommandButton } from './CommandHost';
+import CopyEmail from './CopyEmail';
+import LunarJourney from './LunarJourney';
+import SolarApproach from './SolarApproach';
+import BuildRows from './BuildRows';
+import Globe from './Globe';
+import ToolGlow from './ToolGlow';
+import { ShimmeringText } from '@/components/unlumen-ui/shimmering-text';
+import Reveal from './Reveal';
+import HeroVideo from './HeroVideo';
+import { Glow, Magnetic, SplitWords, Tilt } from './fx';
 import {
-  BUILDS, CERTIFICATES, CHAPTERS, CLIENT_SITES, EMAIL, EMAIL_ADDRESS, GITHUB, LINKEDIN, STUDY, TOOLBOX, WINS,
+  CLIENT_SITES, EMAIL, EMAIL_ADDRESS, GITHUB, LINKEDIN, 
 } from './content';
 
-export function Nav() {
-  return (
-    <header className="nav">
-      <a className="skip" href="#main">Skip to content</a>
-      <a className="nav__mark" href="#top" aria-label="Sahl Anser Masool, back to top">Sahl Anser</a>
-      <nav aria-label="Sections" className="nav__links">
-        <a href="#journey">Journey</a>
-        <a href="#work">Work</a>
-        <a href="#wins">Wins</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <CommandButton />
-    </header>
-  );
-}
+// the one arrow on the page: a link that opens another site
+const Out = () => (
+  <svg className="out" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
 
-// The dusk river, painted; a figure on the bank; thoughts rising out of his head as paint.
 export function Hero() {
   return (
-    <section className="hero" id="top" aria-labelledby="hero-title">
-      <div className="hero__scene">
-        <img className="hero__art" src="/art/dusk.webp" srcSet="/art/dusk-m.webp 1200w, /art/dusk.webp 2400w" sizes="100vw" alt="" width={2400} height={1350} decoding="async" />
-        <LivingPaint src="/art/dusk.webp" headSelector=".hero .figure__head" />
-        <Figure />
-        <div className="hero__veil" />
-      </div>
-      <div className="hero__copy">
-        <h1 id="hero-title" className="hero__title">
-          <span>From NEET</span>
-          <span>to neural nets.</span>
-        </h1>
-        <p className="hero__lede">
-          I&apos;m Sahl Anser Masool. I studied biology for NEET, then switched to AI. Now I build web apps with
-          trained models inside, in the final year of a B.Tech in AI and ML.
-        </p>
-        <div className="hero__actions">
-          <a className="btn btn--marigold" href="#work">See my work</a>
-          <a className="btn btn--ghost" href={EMAIL}>Email me</a>
+    <section className="hero" id="top" aria-labelledby="hero-h">
+      <HeroVideo />
+      <div className="wrap hero__in">
+        <p className="tag tag--glass">Final-year B.Tech in AI and ML, Bengaluru</p>
+        <SplitWords as="h1" id="hero-h" trigger="door" delay={0.15} stagger={0.09}
+          parts={[{ text: 'Hype fades fast.' }, { text: 'I ship what lasts.', className: 'hl hl--sun' }]} />
+        <p className="hero__lead">I’m Sahl, an AI and full-stack builder. I train models that learn and wire them into real products. I turn raw ideas into fast, tactile tools people actually love to use.</p>
+        <div className="actions">
+          <Magnetic><a className="btn btn--dark" href={EMAIL}>Email me</a></Magnetic>
+          <Magnetic><a className="btn btn--white" href="#work">See the work</a></Magnetic>
         </div>
-      </div>
-      <a className="hero__down" href="#journey">Dive into the story</a>
-    </section>
-  );
-}
-
-// The dive: under the surface, the molecular field changes shape as the chapters pass.
-export function Journey() {
-  return (
-    <section className="journey" id="journey" aria-labelledby="journey-title">
-      <div className="journey__stage" aria-hidden="true">
-        <img className="journey__art" src="/art/deep.webp" srcSet="/art/deep-m.webp 1200w, /art/deep.webp 2400w" sizes="100vw" alt="" width={2400} height={1350} loading="lazy" decoding="async" />
-        <JourneyMorph targetSelector=".chapter" />
-        <div className="journey__veil" />
-      </div>
-      <div className="journey__inner">
-        <div className="journey__head">
-          <h2 id="journey-title" className="h2">How a NEET student ended up training models</h2>
-          <p className="lede">Keep scrolling. The light in the water takes the shape of each chapter: a DNA helix, a cloud, a neural network, and a helix made of network nodes.</p>
-        </div>
-        <ol className="journey__chapters">
-          {CHAPTERS.map((c) => {
-            const hasPhoto = c.photo ? !!findPhoto(c.photo) : false;
-            return (
-              <li key={c.title} className="chapter" data-stage={c.stage}>
-                <p className="chapter__when">{c.when}</p>
-                <h3 className="chapter__title">{c.title}</h3>
-                <p className="chapter__body">{c.body}</p>
-                {hasPhoto && c.photo && <Photo name={c.photo} alt={c.photoAlt ?? ''} className="chapter__photo" />}
-              </li>
-            );
-          })}
+        <ol className="board-strip" aria-label="The route so far">
+          <li><span>Arriving, 2027</span><b>AI and ML engineer</b></li>
         </ol>
       </div>
     </section>
   );
 }
 
-// The work as a small exhibition: client sites hang in frames with museum labels; the AI projects follow.
+function Head({ id, leg, title, hl, lede, lines }: { id: string; leg: string; title: string; hl: string; lede?: string; lines?: boolean }) {
+  return (
+    <div className={`head${lines ? ' head--lines' : ''}`}>
+      <Reveal><p className="tag"><ShimmeringText text={leg} duration={2.4} repeatDelay={3} color="rgb(255 217 160 / 0.8)" shimmerColor="#ffffff" /></p></Reveal>
+      <SplitWords as="h2" id={id} parts={[{ text: title }, { text: hl, className: 'hl' }]} />
+      {lede && <Reveal delay={0.25}><p className="head__lede">{lede}</p></Reveal>}
+    </div>
+  );
+}
+
 export function Work() {
   return (
-    <section className="work" id="work" aria-labelledby="work-title">
-      <h2 id="work-title" className="h2">Things I&apos;ve built</h2>
-      <p className="lede">Two live websites for clients in healthcare, and the AI projects I build to learn.</p>
-
-      <div className="gallery">
-        {CLIENT_SITES.map((s) => (
-          <a key={s.name} className="exhibit" href={s.href} target="_blank" rel="noopener">
-            <div className="exhibit__frame">
-              <img src={s.img} alt={s.alt} width={1100} height={688} loading="lazy" decoding="async" />
-            </div>
-            <div className="exhibit__label">
-              <p className="exhibit__name">{s.name}</p>
-              <p className="exhibit__medium">{s.stack}</p>
-              <p className="exhibit__what">{s.what}</p>
-              <p className="exhibit__visit">Visit {s.host}</p>
-            </div>
-          </a>
-        ))}
-      </div>
-
-      <h3 className="h3">AI projects</h3>
-      <ul className="builds">
-        {BUILDS.map((b) => (
-          <li key={b.name} className="build">
-            <p className="build__name">{b.name}</p>
-            <div className="build__body">
-              <p className="build__what">{b.what}</p>
-              <p className="build__stack">{b.stack}</p>
-            </div>
-            <div className="build__meta">
-              <span className={`build__status build__status--${b.status.toLowerCase().replace(/\s+/g, '-')}`}>{b.status}</span>
-              {b.href && <a className="build__link" href={b.href} target="_blank" rel="noopener">Code on GitHub<span className="sr"> for {b.name}</span></a>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function Wins() {
-  const degree = STUDY[0];
-  return (
-    <section className="wins" id="wins" aria-labelledby="wins-title">
-      <h2 id="wins-title" className="h2">Hackathons and learning</h2>
-      <ul className="podium">
-        {WINS.map((w) => (
-          <li key={w.event} className="podium__row">
-            <span className="podium__result">{w.result}</span>
-            <span className="podium__event">{w.event}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="study">
-        <div>
-          <h3 className="h3">Degree</h3>
-          <p className="study__degree">{degree.what}</p>
-          <p className="study__where">{degree.where}, {degree.when}</p>
-        </div>
-        <div>
-          <h3 className="h3">Certificates</h3>
-          <ul className="study__certs">
-            {CERTIFICATES.map((c) => <li key={c}>{c}</li>)}
-          </ul>
+    <section className="leg" id="work" aria-labelledby="work-h">
+      <div className="wrap panel">
+        <Head id="work-h" leg="Client work" title="Two health sites," hl="still live." lede="Designed and built end to end for a polyclinic in Bengaluru and a health-tech startup." />
+        <div className="sites">
+          {CLIENT_SITES.map((s, i) => (
+            <Reveal key={s.name} delay={i * 0.14}><article className="site">
+              <Glow className={`site__media tint-${i ? 'mint' : 'sky'}`}>
+                <a className="site__link" href={s.href} target="_blank" rel="noopener" aria-label={`Open ${s.host}`}>
+                  <span className="browser">
+                    <span className="browser__bar" aria-hidden="true"><i /><i /><i /><span>{s.host}</span></span>
+                    <img src={s.img} alt={s.alt} width={1100} height={688} loading="lazy" decoding="async" />
+                  </span>
+                </a>
+              </Glow>
+              <p className="site__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{s.name}</h3>
+              <p>{s.what}</p>
+              <ul className="chips">{s.stack.split(', ').map((t) => <li key={t}>{t}</li>)}</ul>
+              <a className="more" href={s.href} target="_blank" rel="noopener">Visit {s.host}<Out /></a>
+            </article></Reveal>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-export function Toolbox() {
+export function Projects() {
   return (
-    <section className="tools" id="tools" aria-labelledby="tools-title">
-      <h2 id="tools-title" className="h2">What I build with</h2>
-      <div className="tools__groups">
-        {TOOLBOX.map((g) => (
-          <div key={g.group} className="tools__group">
-            <h3 className="tools__name">{g.group}</h3>
-            <ul>
-              {g.tools.map((t) => (
-                <li key={t.name}>
-                  <span className="tools__tile"><img src={`/icons/${t.icon}.svg`} alt="" width={20} height={20} loading="lazy" /></span>
-                  {t.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <section className="leg" id="projects" aria-labelledby="projects-h">
+      <div className="wrap panel">
+        <Head lines id="projects-h" leg="Selected Builds" title="What I’ve shipped." hl="Proof, not promises." lede="Custom-trained intelligence wrapped in clean interfaces. Just real models solving hard problems." />
+        <BuildRows />
+      </div>
+    </section>
+  );
+}
+
+export function JourneySection() {
+  return (
+    <section className="leg" id="journey" aria-labelledby="journey-h">
+      <div className="wrap panel panel--code panel--journey">
+        <LunarJourney />
+      </div>
+    </section>
+  );
+}
+
+export function Approach() {
+  return (
+    <section className="leg" id="approach" aria-labelledby="approach-h">
+      <div className="wrap panel panel--code panel--approach">
+        <SolarApproach />
+      </div>
+    </section>
+  );
+}
+
+export function Tools() {
+  return (
+    <section className="leg" id="tools" aria-labelledby="tools-h">
+      <div className="wrap panel">
+        <Head id="tools-h" leg="Toolbox" title="What I" hl="build with." />
+        <ToolGlow />
       </div>
     </section>
   );
@@ -183,17 +121,33 @@ export function Toolbox() {
 
 export function Contact() {
   return (
-    <section className="contact" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title" className="contact__title">Have something to build? Let&apos;s talk.</h2>
-      <p className="lede">Web apps, AI features, internships. I read every email.</p>
-      <div className="contact__email">
-        <a href={EMAIL} className="contact__address">{EMAIL_ADDRESS}</a>
-        <EmailCopy />
-      </div>
-      <ul className="contact__links">
-        <li><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href={GITHUB} target="_blank" rel="noopener">GitHub</a></li>
-      </ul>
+    <section className="leg leg--last" id="contact" aria-labelledby="contact-h">
+      <Reveal className="wrap">
+        <Tilt className="pass" max={4}>
+          <div className="pass__main">
+            <p className="tag">Boarding pass, next stop</p>
+            <SplitWords as="h2" id="contact-h" parts={[{ text: 'Bring the hard part.' }, { text: 'I’ll build it.', className: 'hl' }]} />
+            <p className="pass__lede">Web apps, AI features, internships. I read every email.</p>
+            <a className="pass__email" href={EMAIL}>{EMAIL_ADDRESS}</a>
+            <div className="actions">
+              <Magnetic><a className="btn btn--dark" href={EMAIL}>Email me</a></Magnetic>
+              <CopyEmail className="btn btn--white" />
+            </div>
+            <p className="pass__links"><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn<Out /></a><a href={GITHUB} target="_blank" rel="noopener">GitHub<Out /></a></p>
+          </div>
+          <div className="pass__stub">
+            <dl>
+              <div><dt>From</dt><dd>Biology, 2021</dd></div>
+              <div><dt>To</dt><dd>Your team</dd></div>
+              <div><dt>Gate</dt><dd>Email</dd></div>
+              <div><dt>Seat</dt><dd className="pass__where"><Globe /><span>Anywhere in the world<small>Internship or project</small></span></dd></div>
+              <div><dt>LinkedIn</dt><dd><a href={LINKEDIN} target="_blank" rel="noopener">Sahl Anser<Out /></a></dd></div>
+              <div><dt>GitHub</dt><dd><a href={GITHUB} target="_blank" rel="noopener">Gladiator2006-fz<Out /></a></dd></div>
+            </dl>
+            <span className="pass__code" aria-hidden="true" />
+          </div>
+        </Tilt>
+      </Reveal>
     </section>
   );
 }
@@ -201,9 +155,10 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="foot">
-      <p>© 2026 Sahl Anser Masool</p>
-      <p>Painted in code: Next.js and hand-written WebGL</p>
-      <a href="#top">Back to the surface</a>
+      <div className="wrap foot__in">
+        <p>© 2026 Sahl Anser Masool</p>
+        <a href="#top">Back to the top</a>
+      </div>
     </footer>
   );
 }

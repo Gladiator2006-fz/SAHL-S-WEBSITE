@@ -1,67 +1,120 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 
-// The threshold. A painted door, ajar, light spilling through. The visitor knocks (click, tap, Enter or
-// Space): the door shudders twice, then the view pushes through the gap of light into the dusk painting.
-// It opens on its own after a few seconds, shows once per visit (sessionStorage), and under reduced
-// motion simply fades. While it is shown the page behind it is inert, so the keyboard stays on the door.
-// Before hydration a head script hides it for returning visitors (html.entered), so there is no flash.
+// The first screen: a cabin door with "Sahl's space" written across its seam. A boarding count runs to
+// 100, then the visitor steps in (the button, Enter, Space, a scroll or a swipe) and the two panels slide
+// apart, splitting the words, onto the sky behind. Shown once per visit (sessionStorage); a head script in
+// the layout hides it before the first paint for a returning visitor. Reduced motion: no slide, a fade.
+// While it is up, the page behind is inert and does not scroll.
 
-type Phase = 'closed' | 'knock' | 'open' | 'gone';
-const AUTO_MS = 6500;
+const KEY = 'sahl-door';
+
+function Words() {
+  return (
+    <span className="door__words">
+      <span className="door__kicker">Pier 27, boarding now</span>
+      <span className="door__title">Sahl&apos;s space</span>
+    </span>
+  );
+}
+
+function Panel({ side }: { side: 'l' | 'r' }) {
+  return (
+    <div className={`door__panel door__panel--${side}`}>
+      <div className="door__face"><Words /></div>
+      <span className="door__window" aria-hidden="true"><i /></span>
+      <span className="door__rivets" aria-hidden="true" />
+    </div>
+  );
+}
 
 export default function Door() {
-  const [phase, setPhase] = useState<Phase>('closed');
-  const button = useRef<HTMLButtonElement>(null);
-  const timers = useRef<number[]>([]);
+  const reduce = useReducedMotion();
+  const [state, setState] = useState<'shut' | 'opening' | 'gone'>('shut');
+  const count = useMotionValue(0);
+  const shown = useTransform(count, (v) => `${Math.round(v)}%`);
+  const [ready, setReady] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
 
-  const finish = useCallback(() => {
-    setPhase('gone');
-    try { sessionStorage.setItem('entered', '1'); } catch {}
-    document.documentElement.classList.add('entered');
-    document.getElementById('main')?.removeAttribute('inert');
-    document.querySelector('.nav')?.removeAttribute('inert');
-    dispatchEvent(new Event('door-opened'));
-  }, []);
-
-  const knock = useCallback(() => {
-    setPhase((p) => {
-      if (p !== 'closed') return p;
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      timers.current.push(window.setTimeout(() => setPhase('open'), reduce ? 0 : 950));
-      timers.current.push(window.setTimeout(finish, reduce ? 450 : 2600));
-      return 'knock';
-    });
-  }, [finish]);
-
+  // already through the door this visit
   useEffect(() => {
-    let entered = false;
-    try { entered = sessionStorage.getItem('entered') === '1'; } catch {}
-    if (entered || document.documentElement.classList.contains('entered')) { setPhase('gone'); return; }
+    let seen = false;
+    try { seen = sessionStorage.getItem(KEY) === '1'; } catch {}
+    if (seen) { setState('gone'); document.documentElement.classList.add('is-in'); return; }
+    document.documentElement.classList.add('door-up');
     document.getElementById('main')?.setAttribute('inert', '');
-    document.querySelector('.nav')?.setAttribute('inert', '');
-    button.current?.focus({ preventScroll: true });
-    timers.current.push(window.setTimeout(knock, AUTO_MS));
-    const all = timers.current;
-    return () => { all.forEach(clearTimeout); };
-  }, [knock]);
+    const c = animate(count, 100, { duration: reduce ? 0 : 1.6, ease: [0.4, 0, 0.2, 1], onComplete: () => setReady(true) });
+    btn.current?.focus({ preventScroll: true });
+    return () => c.stop();
+  }, [count, reduce]);
 
-  if (phase === 'gone') return null;
+  const open = useCallback(() => {
+    if (state !== 'shut') return;
+    try { sessionStorage.setItem(KEY, '1'); } catch {}
+    setState('opening');
+    document.documentElement.classList.remove('door-up');
+    document.documentElement.classList.add('is-in');
+    document.getElementById('main')?.removeAttribute('inert');
+  }, [state]);
+
+  // a scroll, a swipe or a key also opens it
+  useEffect(() => {
+    if (state !== 'shut') return;
+    const onKey = (e: KeyboardEvent) => { if (['Enter', ' ', 'ArrowDown', 'PageDown', 'Escape'].includes(e.key)) { e.preventDefault(); open(); } };
+    const onWheel = (e: WheelEvent) => { if (e.deltaY > 8) open(); };
+    let y0 = 0;
+    const onStart = (e: TouchEvent) => { y0 = e.touches[0].clientY; };
+    const onMove = (e: TouchEvent) => { if (y0 - e.touches[0].clientY > 40) open(); };
+    addEventListener('keydown', onKey);
+    addEventListener('wheel', onWheel, { passive: true });
+    addEventListener('touchstart', onStart, { passive: true });
+    addEventListener('touchmove', onMove, { passive: true });
+    return () => { removeEventListener('keydown', onKey); removeEventListener('wheel', onWheel); removeEventListener('touchstart', onStart); removeEventListener('touchmove', onMove); };
+  }, [state, open]);
+
+  if (state === 'gone') return null;
+
+  const opening = state === 'opening';
+  const slide = { duration: reduce ? 0 : 1.15, ease: [0.76, 0, 0.24, 1] as const };
 
   return (
-    <div className={`door door--${phase}`} role="dialog" aria-modal="true" aria-labelledby="door-name">
-      <img className="door__art" src="/art/door.webp" srcSet="/art/door-m.webp 1200w, /art/door.webp 2400w" sizes="100vw" alt="" width={2400} height={1350} fetchPriority="high" />
-      <div className="door__light" aria-hidden="true" />
-      <div className="door__words">
-        <p className="door__kicker">the portfolio of</p>
-        <p className="door__name" id="door-name">Sahl Anser</p>
-        <button ref={button} type="button" className="door__knock" onClick={knock}>
-          <span className="door__ring" aria-hidden="true" />
-          Knock to enter
-        </button>
-        <p className="door__hint">or wait a moment, it opens on its own</p>
-      </div>
-    </div>
+    <motion.div
+      className="door"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sahl's space"
+      data-live={opening ? '' : undefined}
+      animate={opening ? { opacity: reduce ? 0 : 1 } : { opacity: 1 }}
+      transition={{ duration: reduce ? 0.3 : 0 }}
+      onAnimationComplete={() => { if (opening && reduce) setState('gone'); }}
+    >
+      <motion.div className="door__half door__half--l" initial={false} animate={{ x: opening ? '-102%' : '0%' }} transition={slide}
+        onAnimationComplete={() => { if (opening && !reduce) setState('gone'); }}>
+        <Panel side="l" />
+      </motion.div>
+      <motion.div className="door__half door__half--r" initial={false} animate={{ x: opening ? '102%' : '0%' }} transition={slide}>
+        <Panel side="r" />
+      </motion.div>
+
+      <motion.div className="door__ui" animate={{ opacity: opening ? 0 : 1, y: opening ? 12 : 0 }} transition={{ duration: 0.25 }}>
+        <p className="door__count"><span>Boarding</span><motion.b>{shown}</motion.b></p>
+        <motion.button
+          ref={btn}
+          type="button"
+          className="door__enter"
+          onClick={open}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0, scale: ready && !reduce ? [1, 1.05, 1] : 1 }}
+          transition={{ opacity: { delay: 0.4 }, y: { delay: 0.4 }, scale: { duration: 1.8, repeat: ready ? Infinity : 0, ease: 'easeInOut' } }}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.96 }}
+        >
+          Step inside
+        </motion.button>
+        <p className="door__hint">or scroll, or press Enter</p>
+      </motion.div>
+    </motion.div>
   );
 }

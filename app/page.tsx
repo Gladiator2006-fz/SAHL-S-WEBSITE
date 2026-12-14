@@ -1,8 +1,8 @@
-// Sahl Anser Masool's portfolio: "Thoughts, in oil". A painted door to knock on, a living dusk painting with
-// thoughts rising as paint, the dive into deep water where the molecular field tells the journey, then the work.
+import Nav from '@/components/site/Nav';
+import SixSlides from '@/components/site/SixSlides';
 import Door from '@/components/site/Door';
-import CommandHost from '@/components/site/CommandHost';
-import { Nav, Hero, Journey, Work, Wins, Toolbox, Contact, Footer } from '@/components/site/Sections';
+import { Aura } from '@/components/site/fx';
+import { Hero, Work, Projects, JourneySection, Approach, Tools, Contact, Footer } from '@/components/site/Sections';
 
 export default function Home() {
   return (
@@ -11,14 +11,18 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
-        <Journey />
-        <Work />
-        <Wins />
-        <Toolbox />
-        <Contact />
+        <SixSlides
+          sections={[
+            <Work key="work" />,
+            <Projects key="projects" />,
+            <JourneySection key="journey" />,
+            <Approach key="approach" />,
+            <Tools key="tools" />,
+            <div key="contact"><Contact /><Footer /></div>,
+          ]}
+        />
       </main>
-      <Footer />
-      <CommandHost />
+      <Aura />
     </>
   );
 }
