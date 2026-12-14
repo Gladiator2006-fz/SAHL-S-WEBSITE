@@ -266,7 +266,8 @@ html:not(.is-in) .hero__in > * { animation-play-state: paused; }
   -webkit-mask: radial-gradient(circle 18px at calc(100% - var(--stub)) 0, #0000 96%, #000) top / 100% 51% no-repeat, radial-gradient(circle 18px at calc(100% - var(--stub)) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 18px at calc(100% - var(--stub)) 0, #0000 96%, #000) top / 100% 51% no-repeat, radial-gradient(circle 18px at calc(100% - var(--stub)) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat; }
 .pass__main { display: grid; gap: 22px; justify-items: start; padding: clamp(32px, 5.4vw, 80px); background: rgb(255 252 248 / 0.96); }
-.pass h2 { font: 700 clamp(44px, 6vw, 92px)/0.95 var(--display); letter-spacing: -0.05em; max-width: 12ch; }
+.pass h2 { font: 300 clamp(44px, 6vw, 92px)/0.98 var(--sans); letter-spacing: -0.055em; max-width: 13ch; }
+.pass h2 .hl { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; font-size: 1.1em; }
 .pass__lede { font-size: clamp(17px, 1.35vw, 20px); color: var(--ink-2); }
 .pass__email { font: 600 clamp(20px, 2.2vw, 30px)/1.2 var(--display); letter-spacing: -0.02em; color: var(--blue); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 4px; transition: background-size 250ms var(--ease); word-break: break-all; }
 .pass__email:hover { background-size: 0 2px; background-position: 100% 100%; }
@@ -522,12 +523,14 @@ a:hover > .out { transform: translate(2px, -2px); }
 .msh-card[data-slide="projects"] .msh-card__scroll { container-type: size; }
 .story { display: flex; align-items: flex-start; gap: clamp(20px, 3.4vw, 48px); margin-top: 6px; }
 .story__list { flex: 1 1 0; min-width: 0; }
-.story__step { min-height: 58cqh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: 16px 0 16px 22px; border-left: 3px solid rgb(255 255 255 / 0.16); color: #fff; opacity: 0.36; transition: opacity 350ms var(--ease), border-color 350ms var(--ease); }
+.story__step { min-height: 58cqh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: 16px 0 16px 22px; border-left: 3px solid rgb(255 255 255 / 0.16); color: #fff; opacity: 0.42; text-shadow: 0 1px 18px rgb(10 8 24 / 0.55); transition: opacity 350ms var(--ease), border-color 350ms var(--ease); }
 .story__step.is-on, .story__step:focus-within { opacity: 1; border-left-color: var(--dc); }
 .story__n { font: 200 clamp(46px, 5vw, 68px)/0.9 var(--sans); letter-spacing: -0.05em; color: #fff; }
 .story__step h3 { font: 600 clamp(24px, 2.5vw, 34px)/1.1 var(--display); letter-spacing: -0.03em; }
-.story__what { max-width: 44ch; font-size: 16px; line-height: 1.55; color: rgb(255 255 255 / 0.86); }
-.story__more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 15px/1.2 var(--display); color: #ffd9a0; }
+.story__what { max-width: 44ch; font-size: 16.5px; line-height: 1.55; color: rgb(255 255 255 / 0.92); }
+.story__more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; cursor: pointer; font: 600 15px/1.2 var(--display); color: #ffd9a0; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 10px) / 0 1.5px no-repeat; transition: background-size 300ms var(--ease); }
+.story__more:hover { background-size: calc(100% - 22px) 1.5px; }
 .story__more > [aria-hidden] { display: inline-block; transition: transform 200ms var(--ease); }
 .story__more:hover > [aria-hidden] { transform: translateX(4px); }
 .story__more[aria-expanded="true"] > [aria-hidden] { transform: rotate(90deg); }
@@ -827,3 +830,32 @@ html:not(.is-in) .proof { animation-play-state: paused; }
   .proof li:nth-child(n + 3) { border-top: 1px solid rgb(255 255 255 / 0.16); }
 }
 @media (prefers-reduced-motion: reduce) { .proof { animation: none; } }
+
+/* ---------------------------------------------------------------- type: even lines, steady numbers */
+h1, h2, h3, .msh-curtain__line { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+.proof b, .jy__when b, .bts__count, .msh-count, .story__n, .site__n, .ap__n, .jy__year { font-variant-numeric: tabular-nums; }
+.msh-card .site > p:not(.site__n), .msh-card .head__lede { text-shadow: 0 1px 16px rgb(10 8 24 / 0.5); }
+
+/* the turn number rolls in with its story */
+.jy__when b { display: inline-block; animation: jy-roll 0.7s var(--ease-in) both; }
+.jy__when span { animation: jy-in 0.6s 0.05s var(--ease-in) both; }
+@keyframes jy-roll { from { opacity: 0; transform: translateY(40%) rotate(-4deg); filter: blur(6px); } }
+
+/* links that draw their underline */
+.bar__links a:not(.bar__cta) { background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1.5px no-repeat; transition: background-size 280ms var(--ease); }
+.bar__links a:not(.bar__cta):hover { background-size: 70% 1.5px; }
+.bts__back { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 0 1.5px no-repeat; transition: background-size 280ms var(--ease); }
+.bts__back:hover { background-size: 100% 1.5px; }
+
+/* behind the scenes: the title rises word by word, each part of the brief arrives as it is reached */
+@supports (animation-timeline: view()) {
+  .bts__row, .bts__hard li, .bts__pager a { animation: bts-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  .bts__hard li:nth-child(2) { animation-range: entry 8% entry 68%; }
+  .bts__hard li:nth-child(3) { animation-range: entry 16% entry 76%; }
+  @keyframes bts-rise { from { opacity: 0; transform: translateY(48px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy__when b, .jy__when span { animation: none; }
+  .bts__row, .bts__hard li, .bts__pager a { animation: none !important; }
+}

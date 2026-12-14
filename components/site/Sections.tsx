@@ -1,5 +1,6 @@
 import CopyEmail from './CopyEmail';
 import Journey from './Journey';
+import Proof from './Proof';
 import SolarApproach from './SolarApproach';
 import BuildRows from './BuildRows';
 import Globe from './Globe';
@@ -30,12 +31,7 @@ export function Hero() {
           <Magnetic><a className="btn btn--dark" href={EMAIL}>Email me</a></Magnetic>
           <Magnetic><a className="btn btn--white" href="#work">See the work</a></Magnetic>
         </div>
-        <ul className="proof" aria-label="Proof">
-          <li><b>2×</b><span>National 1st place</span></li>
-          <li><b>NZ</b><span>Cricket Board ML</span></li>
-          <li><b>2</b><span>Live client sites</span></li>
-          <li><b>5</b><span>AI builds</span></li>
-        </ul>
+        <Proof />
       </div>
     </section>
   );
