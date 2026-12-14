@@ -29,8 +29,6 @@ export interface MultiplaneSlide {
   /** Matches the section's id, so links like href="#work" jump to this slide. */
   id: string;
   title: string;
-  /** One short line under the title on the slide's curtain. */
-  line?: string;
   content: ReactNode;
 }
 
@@ -51,9 +49,6 @@ export interface MultiplaneScrollHeroProps {
 const ENTER = 0.9;
 const PAUSE = 0.2;
 const REST = 0.45;
-/* each slide arrives behind a curtain with its name: it holds closed, then parts down the middle */
-const HOLD = 0.35;
-const OPEN = 0.8;
 /** Opacity only covers the first part of a plane's journey, so overlapping planes stay solid. */
 const fadeSpan = 0.2;
 /** Seconds for the painted scene to close half the gap to the scroll position. */
@@ -107,9 +102,7 @@ export function MultiplaneScrollHero({
     let active = 0;
 
     /** Scroll spent on a slide before its own content starts to move. */
-    const lead = (i: number) => (i ? ENTER * screen : 0) + (HOLD + OPEN + PAUSE) * screen;
-    /** How far the slide's curtain has parted, 0 closed to 1 gone. */
-    const parted = (i: number, local: number) => unit((local - (i ? ENTER * screen : 0) - HOLD * screen) / (OPEN * screen));
+    const lead = (i: number) => (i ? ENTER * screen : 0) + PAUSE * screen;
     const top = () => section.getBoundingClientRect().top + window.scrollY;
 
     function measure() {
@@ -141,16 +134,12 @@ export function MultiplaneScrollHero({
           posePlane(layers[i], i - 1, layers.length - 1, showAll ? 1 : still ? Number(enter > 0.5) : ease(unit(enter / 0.8)));
         }
         const seen = !showAll && arrive > 0 && leave < 1;
-        const raw = parted(i, local);
-        const open = still ? Number(raw > 0.5) : ease(raw);
-        card.style.setProperty("--open", open.toFixed(4));
-        card.dataset.curtain = open >= 0.999 ? "open" : "closed";
         card.dataset.off = String(!seen);
         card.style.opacity = seen ? "1" : "0";
         card.style.transform = `translate3d(0, ${((1 - arrive - leave) * 108).toFixed(2)}svh, 0)`;
         if (arrive > 0.5) now = i;
         // once a slide has really arrived on screen its pieces play in
-        if (seen && arrive > 0.6 && open > 0.55 && at > -screen * 0.4) card.dataset.seen = "true";
+        if (seen && arrive > 0.6 && at > -screen * 0.4) card.dataset.seen = "true";
         const scroller = scrollers[i];
         const read = Math.min(overs[i], Math.max(0, local - lead(i)));
         if (Math.abs(scroller.scrollTop - read) >= 1) {
@@ -195,8 +184,7 @@ export function MultiplaneScrollHero({
       frame = requestAnimationFrame(glide);
     }
     function jump(i: number, behavior: ScrollBehavior = "smooth") {
-      // land just as the curtain has parted, on the section itself
-      window.scrollTo({ top: top() + starts[i] + lead(i) - PAUSE * screen, behavior: still ? "instant" : behavior });
+      window.scrollTo({ top: top() + starts[i] + (i ? ENTER * screen : 0), behavior: still ? "instant" : behavior });
     }
 
     // A click or a key inside a card can scroll it (a stage picker, keyboard focus): move the page to match.
@@ -309,18 +297,6 @@ export function MultiplaneScrollHero({
                 <div className="msh-card__scroll">
                   <div className="msh-card__body">{slide.content}</div>
                 </div>
-                <div className="msh-curtain" aria-hidden="true">
-                  {["l", "r"].map(side => (
-                    <div key={side} className={`msh-curtain__half msh-curtain__half--${side}`}>
-                      <div className="msh-curtain__face">
-                        <p className="msh-curtain__count"><b>{pad(index + 1)}</b><i /><span>{pad(slides.length)}</span></p>
-                        <p className="msh-curtain__title">{slide.title}</p>
-                        {slide.line && <p className="msh-curtain__line">{slide.line}</p>}
-                        <p className="msh-curtain__cue"><span>Scroll to enter</span><span className="msh-curtain__arrow">↓</span></p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
               </div>
             ))}
           </div>
@@ -379,31 +355,6 @@ const STYLE = `
 .msh-card__scroll{position:absolute;inset:0;overflow:hidden;scroll-behavior:auto}
 .msh-card__body{min-height:100%;display:flex;flex-direction:column;justify-content:center}
 .msh-overlay{z-index:3;pointer-events:none}
-.msh-curtain{--o:var(--open,0);position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit}
-.msh-card[data-curtain="closed"] .msh-curtain{pointer-events:auto}
-.msh-card[data-curtain="open"] .msh-curtain{visibility:hidden}
-.msh-curtain__half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:#07090f;will-change:transform}
-.msh-curtain__half--l{left:0;transform:translate3d(calc(var(--o) * -101%),0,0)}
-.msh-curtain__half--r{right:0;transform:translate3d(calc(var(--o) * 101%),0,0)}
-.msh-curtain__half::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,#ff8a4c 30%,#f43f6e 70%,transparent);opacity:calc(.25 + var(--o) * 3)}
-.msh-curtain__half--l::after{right:0}.msh-curtain__half--r::after{left:0}
-.msh-curtain__face{position:absolute;top:0;bottom:0;width:200%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,24px);padding:24px;text-align:center;color:#f5f0e6;
-  background:radial-gradient(60% 50% at 50% 55%,rgb(255 120 70 / .1),transparent 70%)}
-.msh-curtain__half--l .msh-curtain__face{left:0}
-.msh-curtain__half--r .msh-curtain__face{right:0}
-.msh-curtain__count{display:flex;align-items:center;gap:12px;font:400 12px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.2em;color:#f5f0e699}
-.msh-curtain__count b{font-weight:700;color:#f5f0e6}
-.msh-curtain__count i{display:block;width:42px;height:1px;background:linear-gradient(90deg,#ff8a4c,#f43f6e)}
-.msh-curtain__title{font:300 clamp(64px,12vw,176px)/.86 var(--sans,system-ui);letter-spacing:-.065em;white-space:nowrap;
-  transform:scale(calc(1 + var(--o) * .18));opacity:calc(1 - var(--o) * .6)}
-.msh-curtain__line{max-width:36ch;font:400 clamp(14px,1.2vw,17px)/1.45 var(--sans,system-ui);color:#f5f0e6b3}
-.msh-curtain__cue{display:flex;align-items:center;gap:10px;margin-top:clamp(6px,2vh,22px);font:400 11px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:#f5f0e680}
-.msh-curtain__arrow{font-size:15px;letter-spacing:0;animation:msh-bob 1.6s ease-in-out infinite}
-@keyframes msh-bob{50%{transform:translateY(5px)}}
-.msh-curtain__face>*{transition:opacity .9s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1),letter-spacing 1.4s cubic-bezier(.16,1,.3,1)}
-.msh-card[data-off="true"] .msh-curtain__face>*{opacity:0;transform:translateY(30px)}
-.msh-card[data-off="true"] .msh-curtain__title{letter-spacing:.02em}
-.msh-curtain__face>:nth-child(2){transition-delay:.08s}.msh-curtain__face>:nth-child(3){transition-delay:.18s}.msh-curtain__face>:nth-child(4){transition-delay:.28s}
 .msh-overlay button{pointer-events:auto;font-family:inherit;cursor:pointer}
 .msh-overlay button:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .msh-view{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:36px;padding:7px 15px;border:1px solid #f5f0e655;border-radius:30px;color:var(--msh-paper);background:#0b14201f;font-size:12px;font-weight:550}
@@ -440,5 +391,5 @@ const STYLE = `
   .msh-art{top:calc(50% - 72vw + 20px);bottom:auto;height:144vw;overflow:hidden}
   .msh-plane img{object-position:var(--msh-phone-focus,50% 50%)}
 }
-@media (prefers-reduced-motion:reduce){.msh-bar{transition:none}.msh-curtain__arrow{animation:none}.msh-curtain__face>*{transition:none}}
+@media (prefers-reduced-motion:reduce){.msh-bar{transition:none}}
 `;

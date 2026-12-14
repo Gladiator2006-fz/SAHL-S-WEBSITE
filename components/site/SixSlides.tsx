@@ -20,12 +20,12 @@ const PLANES = [
 
 // slide ids match the section ids, so the menu's links land on their slide
 const SLIDES = [
-  { id: 'work', title: 'Client sites', line: 'Two health sites, designed, built and still live.' },
-  { id: 'projects', title: 'Projects', line: 'Trained models inside real products.' },
-  { id: 'journey', title: 'Journey', line: 'From biology to AI, in five turns.' },
-  { id: 'approach', title: 'Approach', line: 'Four laws I keep on every build.' },
-  { id: 'tools', title: 'Toolbox', line: 'What I build with.' },
-  { id: 'contact', title: 'Contact', line: 'Bring the hard part.' },
+  { id: 'work', title: 'Client sites' },
+  { id: 'projects', title: 'Projects' },
+  { id: 'journey', title: 'Journey' },
+  { id: 'approach', title: 'Approach' },
+  { id: 'tools', title: 'Toolbox' },
+  { id: 'contact', title: 'Contact' },
 ];
 
 export default function SixSlides({ sections }: { sections: ReactNode[] }) {
