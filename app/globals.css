@@ -98,7 +98,7 @@ a:hover > .arrow, button:hover > .arrow { transform: translateX(3px); }
 .skip { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--navy); color: #fff; transform: translateY(-160%); transition: transform 150ms var(--ease); text-decoration: none; }
 .skip:focus { transform: none; }
 .bar { position: fixed; inset: 0 0 auto; z-index: 50; transition: background-color 250ms var(--ease), box-shadow 250ms var(--ease); color: #fff; }
-.bar.is-solid, .bar.is-open { background: rgb(255 255 255 / 0.86); color: var(--ink); box-shadow: 0 1px 0 var(--line); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); }
+.bar.is-solid, .bar.is-open { background: rgb(255 252 248); color: var(--ink); box-shadow: 0 1px 0 var(--line); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); }
 .bar__in { width: min(100% - 2 * var(--pad), var(--max)); margin-inline: auto; height: 68px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
 .bar__name { display: inline-flex; align-items: center; gap: 10px; font: 700 19px/1 var(--display); letter-spacing: -0.02em; text-decoration: none; justify-self: start; padding: 10px 0; }
 .route { display: inline-flex; align-items: center; gap: 10px; font: 400 12px/1 var(--mono); letter-spacing: 0.04em; opacity: 0.9; }
@@ -296,8 +296,8 @@ html:not(.is-in) .hero__in > * { animation-play-state: paused; }
 .foot__label { margin-bottom: 12px; }
 .foot__grid ul { display: grid; gap: 10px; }
 .foot__in { display: flex; justify-content: space-between; gap: 16px; font: 400 13px/1.4 var(--mono); color: var(--muted); }
-.foot a { text-decoration: none; font-weight: 500; color: inherit; }
-.foot a:hover { color: var(--blue); }
+.foot a:not(.btn) { text-decoration: none; font-weight: 500; color: inherit; }
+.foot a:not(.btn):hover { color: var(--blue); }
 @media (max-width: 859px) { .foot__grid { grid-template-columns: 1fr; } .foot__in { flex-direction: column; } }
 
 /* ---------------------------------------------------------------- the door */
@@ -426,7 +426,7 @@ a:hover > .out { transform: translate(2px, -2px); }
 .msh-card .pass h2 { font-size: clamp(34px, 4vw, 54px); }
 .msh-card .pass__stub { padding: 30px 26px; }
 .msh-card .pass__stub dd { font-size: 19px; }
-.msh-card .foot { padding: 12px 0 0; }
+.msh-card .foot { margin-top: 16px; padding: clamp(22px, 3vw, 36px); border-radius: 28px; background: rgb(255 252 248); color: var(--ink); }
 @media (max-width: 859px) { .msh-card .pass { grid-template-columns: 1fr; } }
 
 /* the journey and approach files: a smaller header, their sticky canvas at the top of the card */
@@ -522,13 +522,9 @@ a:hover > .out { transform: translate(2px, -2px); }
 .hero::before { background: radial-gradient(62% 60% at 50% 48%, rgb(28 12 14 / 0.58), rgb(28 12 14 / 0.22) 62%, transparent 82%); }
 @media (max-width: 759px) { .hero::before { background: linear-gradient(to top, rgb(20 10 20 / 0.62), rgb(20 10 20 / 0.3) 70%, transparent); } }
 
-/* the footer under the ticket sits on the sea */
-.msh-card .foot { color: #fff; }
-.msh-card .foot__cta, .msh-card .foot__grid { border-bottom-color: rgb(255 255 255 / 0.18); }
-.msh-card .foot__cta h2, .msh-card .foot__name { color: #fff; }
-.msh-card .foot__grid p, .msh-card .foot__in, .msh-card .foot__meta, .msh-card .foot__label { color: rgb(255 255 255 / 0.72); }
-.msh-card .foot .tag { color: #ffd9a0; }
-.msh-card .foot a:hover { color: #ffd9a0; }
+/* the footer under the ticket uses the same warm white as the header */
+.msh-card .foot__cta, .msh-card .foot__grid { border-bottom-color: var(--line); }
+.msh-card .foot a:not(.btn):hover { color: var(--blue); }
 
 /* the label shimmer rests when motion is turned down */
 @media (prefers-reduced-motion: reduce) { .msh-card .head .tag span { background-position: 0% center !important; } }
@@ -915,7 +911,7 @@ p, li, dd { text-wrap: pretty; }
 .cv__sub { margin-bottom: 8px; color: #e07a3a; }
 .cv__sub--blue { color: var(--blue); }
 .cv__sub--blue + ul i { background: var(--blue); }
-.cv .foot { padding-top: 8px; }
+.cv .foot { margin-top: 4px; padding: 32px 0 0; background: #fff; border-top: 1px solid var(--line); }
 @media (max-width: 759px) {
   .cv__contacts { text-align: left; }
   .cv__block, .cv__split, .cv__skills { grid-template-columns: 1fr; }

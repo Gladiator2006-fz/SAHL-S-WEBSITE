@@ -148,9 +148,9 @@ export default function ResumePage() {
               ))}
             </div>
           </section>
+          <Footer />
         </article>
       </main>
-      <Footer />
     </div>
   );
 }
