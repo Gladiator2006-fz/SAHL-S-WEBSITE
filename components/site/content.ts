@@ -77,7 +77,7 @@ export const CLIENT_SITES: ClientSite[] = [
     href: 'https://www.nuhlth.ai/',
     host: 'nuhlth.ai',
     img: '/img/work/nuhlth-home.webp',
-    alt: 'The nuhlth.ai home page: Health is continuous, but healthcare today is episodic',
+    alt: 'The nuhlth.ai home page: This is how healthcare works today. Episodic by design, with the dark interval between visits',
     what: 'A health-tech startup. A responsive product site with reusable components and embedded survey flows for patients and doctors.',
     stack: 'React, TypeScript',
   },
