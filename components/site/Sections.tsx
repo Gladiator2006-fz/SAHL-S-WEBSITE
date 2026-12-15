@@ -154,9 +154,41 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="foot">
-      <div className="wrap foot__in">
-        <p>© 2026 Sahl Anser Masool</p>
-        <a href="#top">Back to the top</a>
+      <div className="wrap foot__body">
+        <div className="foot__cta">
+          <p className="tag">Open to AI engineering roles, founding engineer positions and 0 to 1 builds</p>
+          <h2>Working on something hard worth building? Let’s talk.</h2>
+          <div className="actions">
+            <a className="btn btn--dark" href={EMAIL}>{EMAIL_ADDRESS}</a>
+            <CopyEmail className="btn btn--white" />
+          </div>
+        </div>
+        <div className="foot__grid">
+          <div>
+            <p className="foot__name">Sahl Anser Masool</p>
+            <p>AI engineer and full-stack developer. I build production ML systems, fast APIs, and calm interfaces from Bengaluru.</p>
+            <p className="foot__meta">Bengaluru, India · www.thesahl.com</p>
+          </div>
+          <div>
+            <p className="foot__label">Index</p>
+            <ul>
+              <li><a href="/#projects">Selected builds</a></li>
+              <li><a href="/resume">Resume and dossier</a></li>
+              <li><a href="/projects/log-anomaly-detection">Flagship case study</a></li>
+            </ul>
+          </div>
+          <div>
+            <p className="foot__label">Profiles and code</p>
+            <ul>
+              <li><a href={GITHUB} target="_blank" rel="noopener">GitHub, Gladiator2006-fz</a></li>
+              <li><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn, Sahl Anser</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="foot__in">
+          <p>© 2026 Sahl Anser Masool</p>
+          <p>www.thesahl.com · Bengaluru</p>
+        </div>
       </div>
     </footer>
   );
