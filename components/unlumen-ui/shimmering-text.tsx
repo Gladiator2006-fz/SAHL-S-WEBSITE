@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
-import { motion, useInView, UseInViewOptions } from "motion/react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { motion, useAnimationControls, useInView, UseInViewOptions } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
@@ -45,6 +45,15 @@ export function ShimmeringText({
 
   const shouldAnimate = !startOnView || isInView;
 
+  // `animate={shouldAnimate ? {...} : {}}` never cancels a loop that is already running, so every heading you
+  // had scrolled past kept restyling itself, 60 times a second, forever. Start and stop it explicitly instead:
+  // it picks up from where it stopped when it comes back into view.
+  const controls = useAnimationControls();
+  useEffect(() => {
+    if (shouldAnimate) controls.start({ backgroundPosition: "0% center", opacity: 1 });
+    else controls.stop();
+  }, [shouldAnimate, controls]);
+
   return (
     <motion.span
       ref={ref}
@@ -68,14 +77,7 @@ export function ShimmeringText({
         backgroundPosition: "100% center",
         opacity: 0,
       }}
-      animate={
-        shouldAnimate
-          ? {
-              backgroundPosition: "0% center",
-              opacity: 1,
-            }
-          : {}
-      }
+      animate={controls}
       transition={{
         backgroundPosition: {
           repeat: repeat ? Infinity : 0,

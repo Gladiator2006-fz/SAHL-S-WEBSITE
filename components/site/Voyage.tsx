@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { FLAT_QUERY } from './flat';
+import { pageScroll, syncPageScroll } from './pageScroll';
 
 const SHIP_SRC = '/img/ship.webp';
 
@@ -8,12 +10,13 @@ const SHIP_SRC = '/img/ship.webp';
 // - The sea is a ray-marched height field of choppy swells: fresnel reflections of the sky, light glowing
 //   through the crests, foam on the peaks, and the sun's path glittering on the water.
 // - The sky is a sunset gradient with storm clouds lit from below. It starts rough (taller waves, heavier
-//   cloud, rain) and calms into a clear gold evening by the foot of the page.
+//   cloud) and calms into a clear gold evening by the foot of the page.
 // - The ship is a backlit silhouette placed in the 3D scene: it rides the actual wave height, pitches with
 //   the slope under it, and the water in front hides its hull. It starts on the right of the first screen
 //   and, at the end of the page, its bow reaches the left edge, heading into the sun.
-// - Rain streaks fall over it all on a 2D canvas, easing off as the sea calms.
-// The sea renders at reduced resolution, about 30 frames a second, and pauses when the tab is hidden.
+// The sea renders at reduced resolution, about 30 frames a second, and pauses when the tab is hidden or the
+// landing page covers it. On a phone (FLAT_QUERY) it is lighter still: about a third of the pixels, fewer wave
+// and march steps, 20 frames a second.
 // Reduced motion: a still sea; the ship still follows the scroll (the visitor drives it).
 
 const FRAG = `precision highp float;
@@ -130,25 +133,25 @@ const SHIP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300">
 <circle cx="238" cy="8" r="4" fill="#fff6e0"/><circle cx="168" cy="128" r="3.5" fill="#ff4b4b"/><circle cx="676" cy="186" r="3" fill="#fff6e0"/>
 </svg>`;
 
-type Drop = { x: number; y: number; l: number; v: number };
-
 export default function Voyage() {
   const seaRef = useRef<HTMLCanvasElement>(null);
-  const rainRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const sea = seaRef.current!, rain = rainRef.current!;
+    const sea = seaRef.current!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarse = matchMedia('(max-width: 759px)').matches;
+    // phones and small tablets: a lighter sea (fewer pixels, wave and march steps, frames), their GPU is the slow part
+    const lite = matchMedia(FLAT_QUERY).matches;
 
-    const gl = sea.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    const gl = sea.getContext('webgl', { antialias: false, alpha: false, powerPreference: lite ? 'default' : 'high-performance' });
     let drawSea = (_now: number, _p: number) => {};
     let shipNdc = (_p: number) => 0;
     if (gl) {
+      // the wave and march loops need constant bounds, so the lighter sea is a different source, not a uniform
+      const frag = lite ? FRAG.replace('i<56;', 'i<40;').replace('i<7;', 'i<5;') : FRAG;
       const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const prog = gl.createProgram()!;
       gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
       gl.linkProgram(prog);
       if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
         gl.useProgram(prog);
@@ -173,7 +176,7 @@ export default function Voyage() {
           const c = document.createElement('canvas');
           texAsp = usingPhoto ? img.naturalWidth / img.naturalHeight : 700 / 300;
           draft = usingPhoto ? 0.04 : 0.2;
-          c.width = 1400; c.height = Math.round(1400 / texAsp);
+          c.width = lite ? 700 : 1400; c.height = Math.round(c.width / texAsp);
           c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
           gl.bindTexture(gl.TEXTURE_2D, tex);
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -197,6 +200,7 @@ export default function Voyage() {
           return start + (end - start) * p;
         };
         const t0 = performance.now() - 20000;
+        let drawn = false;
         drawSea = (now, p) => {
           gl.uniform2f(U.r, sea.width, sea.height);
           gl.uniform1f(U.t, reduced ? 20 : (now - t0) / 1000);
@@ -209,69 +213,65 @@ export default function Voyage() {
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, tex);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
-          sea.classList.add('is-drawn');
+          if (!drawn) { drawn = true; sea.classList.add('is-drawn'); }
         };
       }
     }
 
-    // ---- rain
-    const ctx = rain.getContext('2d')!;
-    let W = 0, H = 0, drops: Drop[] = [];
+    // the buffer's size: the sea is soft and the slides cover most of it
+    let built = { w: 0, h: 0 };
     const size = () => {
-      W = innerWidth; H = innerHeight;
+      const w = innerWidth, h = innerHeight;
+      // a phone's address bar sliding in or out changes the height by a few dozen pixels in the middle of a
+      // scroll: keep the buffer then (rebuilding it mid-scroll is a hitch of its own; the browser stretches it)
+      if (built.w && Math.abs(w - built.w) < 2 && Math.abs(h - built.h) < 160) return false;
+      built = { w, h };
       const dpr = Math.min(devicePixelRatio || 1, 2);
-      // keep the sea under about 380k pixels: it is soft, and the panels cover most of it
-      const scale = Math.min(dpr * (coarse ? 0.45 : 0.5), Math.sqrt(380000 / Math.max(1, W * H)));
-      sea.width = Math.max(2, Math.round(W * scale)); sea.height = Math.max(2, Math.round(H * scale));
+      const scale = lite
+        ? Math.min(Math.max(dpr * 0.3, 0.45), 0.6, Math.sqrt(150000 / Math.max(1, w * h)))
+        : Math.min(dpr * 0.5, Math.sqrt(380000 / Math.max(1, w * h)));
+      sea.width = Math.max(2, Math.round(w * scale)); sea.height = Math.max(2, Math.round(h * scale));
       if (gl) gl.viewport(0, 0, sea.width, sea.height);
-      const rs = Math.min(dpr, 1.5);
-      rain.width = Math.round(W * rs); rain.height = Math.round(H * rs);
-      ctx.setTransform(rs, 0, 0, rs, 0, 0);
-      const count = Math.round(Math.min(260, (W * H) / 6000));
-      drops = Array.from({ length: count }, () => ({ x: Math.random() * W, y: Math.random() * H, l: 14 + Math.random() * 24, v: 900 + Math.random() * 700 }));
+      return true;
     };
 
-    const progress = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    // how far down the page we are, and where the landing page ends: measured when the layout changes, not every frame
+    const hero = document.getElementById('top');
+    let max = 0, heroEnd = 0, vh = innerHeight;
+    const measure = () => {
+      vh = innerHeight;
+      max = Math.max(0, document.documentElement.scrollHeight - vh);
+      heroEnd = hero ? hero.getBoundingClientRect().bottom + syncPageScroll() : 0;
     };
-    let shown = progress();
-    let raf = 0, last = performance.now(), lastSea = 0;
+    const progress = () => (max > 0 ? Math.min(1, Math.max(0, pageScroll() / max)) : 0);
+
+    const every = lite ? 50 : 33; // ms between sea frames: 20 a second on a phone, 30 elsewhere
+    let shown = 0;
+    let raf = 0, last = performance.now(), lastSea = 0, drew = false;
     const frame = (now: number) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const target = progress();
-      shown += (target - shown) * (reduced ? 1 : Math.min(1, dt * 5));
-      if (Math.abs(target - shown) < 0.0004) shown = target;
-      if (now - lastSea > 33) { drawSea(now, shown); lastSea = now; }
-
-      ctx.clearRect(0, 0, W, H);
-      const wet = 0; // a calm evening: no rain
-      if (wet > 0.01) {
-        ctx.strokeStyle = `rgba(255,240,225,${0.34 * wet})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        const n = Math.round(drops.length * wet);
-        for (let i = 0; i < n; i++) {
-          const d = drops[i];
-          d.y += d.v * dt; d.x -= d.v * 0.22 * dt;
-          if (d.y > H + 40) { d.y = -40; d.x = Math.random() * (W + 200); }
-          if (d.x < -40) d.x = W + 40;
-          ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.l * 0.22, d.y - d.l);
-        }
-        ctx.stroke();
+      // while the landing page fills the screen the sea is behind its film: it is drawn once and left alone
+      const covered = drew && pageScroll() + vh <= heroEnd + 1;
+      if (covered) shown = target;
+      else {
+        shown += (target - shown) * (reduced ? 1 : Math.min(1, dt * 5));
+        if (Math.abs(target - shown) < 0.0004) shown = target;
+        if (now - lastSea >= every - 4) { drawSea(now, shown); lastSea = now; drew = true; }
       }
-      if (!document.hidden && (!reduced || shown !== target)) raf = requestAnimationFrame(frame);
+      if (!document.hidden && !covered && (!reduced || shown !== target)) raf = requestAnimationFrame(frame);
     };
     const kick = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
     size();
+    measure();
     frame(performance.now());
-    const onResize = () => { size(); drawSea(performance.now(), shown); kick(); };
+    const onResize = () => { if (size()) drawSea(performance.now(), shown); measure(); kick(); };
     addEventListener('resize', onResize);
     addEventListener('scroll', kick, { passive: true });
     document.addEventListener('visibilitychange', kick);
-    const ro = new ResizeObserver(kick);
+    const ro = new ResizeObserver(() => { measure(); kick(); });
     ro.observe(document.body);
     return () => {
       cancelAnimationFrame(raf); ro.disconnect();
@@ -282,12 +282,6 @@ export default function Voyage() {
   return (
     <div className="voyage" aria-hidden="true">
       <canvas ref={seaRef} className="voyage__sea" />
-      <canvas ref={rainRef} className="voyage__rain" />
     </div>
   );
-}
-
-function smooth(a: number, b: number, x: number) {
-  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return k * k * (3 - 2 * k);
 }

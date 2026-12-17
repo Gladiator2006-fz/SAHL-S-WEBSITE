@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ProgressiveBlur } from "@/components/unlumen-ui/progressive-blur";
+import { FLAT_QUERY } from "@/components/site/flat";
 
 /* ------------------------------------------------------------------------------------------
  * Multiplane Scroll Hero, as a slide deck
@@ -15,6 +16,10 @@ import { ProgressiveBlur } from "@/components/unlumen-ui/progressive-blur";
  * through as the page keeps scrolling, then the next plane and card arrive. The depth stops at
  * the foot are the slides. Give as many planes as slides.
  * Respects prefers-reduced-motion (planes and cards swap without flying).
+ *
+ * Below FLAT_QUERY (phones, small tablets) there is no deck at all: the slides are stacked one after
+ * another as an ordinary page and the browser scrolls it natively. Driving a pinned stage from script on
+ * every scroll frame is more than a phone's main thread can keep up with.
  * ---------------------------------------------------------------------------------------- */
 
 export interface MultiplanePlane {
@@ -90,8 +95,34 @@ export function MultiplaneScrollHero({
   const [peek, setPeek] = useState(false);
   const peeking = useRef(false);
   const controls = useRef<{ jump: (index: number) => void; repaint: () => void } | null>(null);
+  // null until the first effect has looked: the markup is the same either way and the flat look is pure CSS
+  const [flat, setFlat] = useState<boolean | null>(null);
 
   useEffect(() => {
+    const query = window.matchMedia(FLAT_QUERY);
+    const sync = () => setFlat(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  // Flat: nothing follows the scroll. Each slide only notes once, when it first comes into view, so its pieces rise in.
+  useEffect(() => {
+    if (!flat) return;
+    const cards = Array.from(deck.current!.children) as HTMLElement[];
+    const arrived = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        (entry.target as HTMLElement).dataset.seen = "true";
+        arrived.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    cards.forEach(card => arrived.observe(card));
+    return () => arrived.disconnect();
+  }, [flat, slides.length]);
+
+  useEffect(() => {
+    if (flat !== false) return;
     const section = root.current!;
     const pin = viewport.current!;
     const layers = Array.from(artwork.current!.children) as HTMLElement[];
@@ -104,7 +135,7 @@ export function MultiplaneScrollHero({
     let screen = pin.clientHeight;
     let starts: number[] = [];
     let overs: number[] = [];
-    let active = 0;
+    let active = -1; // the first paint reports the slide, also when the deck is started again after a resize
 
     /** Scroll spent on a slide before its own content starts to move. */
     const lead = (i: number) => (i ? ENTER * screen : 0) + (HOLD + OPEN + PAUSE) * screen;
@@ -284,7 +315,7 @@ export function MultiplaneScrollHero({
       document.removeEventListener("click", onLink, true);
       controls.current = null;
     };
-  }, [slides.length, planes.length]);
+  }, [slides.length, planes.length, flat]);
 
 
   return (
@@ -426,6 +457,17 @@ const STYLE = `
   .msh-bottom::before{left:16px;right:16px}
   .msh-cue span:last-child,.msh-name{display:none}
   .msh-depths{gap:10px}.msh-stop{width:28px}
+}
+/* flat (see FLAT_QUERY): no pinned stage, no curtains, no bottom bar. The slides are cards one after another
+   and the browser scrolls the page. !important beats the inline poses the deck writes when it is running. */
+@media (max-width:899px){
+  .msh-deck{height:auto!important}
+  .msh-viewport{position:static;height:auto;overflow:visible;isolation:auto}
+  .msh-art,.msh-overlay,.msh-curtain{display:none}
+  .msh-cards{position:static;z-index:auto;display:grid;gap:26px;padding:14px 10px calc(28px + env(safe-area-inset-bottom,0px));pointer-events:auto}
+  .msh-card,.msh-card[data-off="true"]{position:relative;inset:auto;margin:0;width:auto;transform:none!important;opacity:1!important;pointer-events:auto}
+  .msh-card__scroll{position:static;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
+  .msh-card__body{min-height:0;display:block}
 }
 @media (max-aspect-ratio:1/2) and (max-width:600px){
   .msh-art{top:calc(50% - 72vw + 20px);bottom:auto;height:144vw;overflow:hidden}
