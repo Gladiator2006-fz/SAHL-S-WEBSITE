@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { EMAIL } from './content';
+import { pageScroll, syncPageScroll } from './pageScroll';
 
 const LINKS = [
   { href: '#work', label: 'Work' },
@@ -19,17 +20,26 @@ export default function Nav() {
 
   useEffect(() => {
     let raf = 0;
+    // how far the page can scroll: measured when the layout changes, not read (a forced layout) on every frame
+    let max = 0;
+    const measure = () => { max = document.documentElement.scrollHeight - innerHeight; syncPageScroll(); };
+    // the meter is hidden on small screens (see .route in globals.css): nothing to draw there
+    const small = matchMedia('(max-width: 999px)');
     const on = () => {
       raf = 0;
-      setSolid(scrollY > 24);
-      const max = document.documentElement.scrollHeight - innerHeight;
-      meter.current?.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+      const y = pageScroll();
+      setSolid(y > 24);
+      if (!small.matches) meter.current?.style.setProperty('--p', String(max > 0 ? Math.min(1, y / max) : 0));
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(on); };
+    const resized = () => { measure(); ask(); };
+    const ro = new ResizeObserver(resized);
+    ro.observe(document.body);
+    measure();
     on();
     addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask);
-    return () => { removeEventListener('scroll', ask); removeEventListener('resize', ask); cancelAnimationFrame(raf); };
+    addEventListener('resize', resized);
+    return () => { ro.disconnect(); removeEventListener('scroll', ask); removeEventListener('resize', resized); cancelAnimationFrame(raf); };
   }, []);
 
   return (

@@ -145,19 +145,24 @@ export default function GlowHover({
       });
     }
 
+    // The container moving changes nothing: every offset above is relative to it, so scrolling never needs a
+    // sync (it used to run one on every scroll event of the whole page, a forced layout each time). What does
+    // shift the cards is the container itself changing size, as content above them loads.
+    const containerObserver = new ResizeObserver(syncCards);
+    containerObserver.observe(containerRef.current);
+
     // Initial sync
     syncCards();
 
-    // Sync on scroll and resize
-    window.addEventListener("scroll", syncCards, { passive: true });
+    // Sync on resize
     window.addEventListener("resize", syncCards);
 
     return () => {
       for (const observer of observers) {
         observer.disconnect();
       }
+      containerObserver.disconnect();
       mutationObserver.disconnect();
-      window.removeEventListener("scroll", syncCards);
       window.removeEventListener("resize", syncCards);
     };
   }, [shouldReduceMotion]);

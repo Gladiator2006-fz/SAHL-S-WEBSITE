@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { isScrolling } from "@/components/site/pageScroll";
 import { useReducedMotion } from "motion/react";
 import {
   type ReactNode,
@@ -317,7 +318,8 @@ const BorderBeam = ({
       frameId = requestAnimationFrame(tick);
       const deltaSeconds = (timestamp - lastTimestamp) / MS_PER_SECOND;
       lastTimestamp = timestamp;
-      if (pausedRef.current || offscreenRef.current) {
+      // Also holds still while a phone is scrolling: nothing to redraw then, and it carries on from the same spot.
+      if (pausedRef.current || offscreenRef.current || isScrolling()) {
         return;
       }
       elapsed += deltaSeconds;

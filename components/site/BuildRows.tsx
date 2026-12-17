@@ -20,6 +20,9 @@ export default function BuildRows() {
   const stage = useRef<HTMLDivElement>(null);
   // hold the first drawing until the slide is on screen, so it is seen being drawn
   const seen = useInView(stage, { once: true, amount: 0.4 });
+  // and take it down while it is off screen: the drawings loop for ever (pulses, travelling dots), and a loop
+  // nobody can see is still a style update on every frame of whatever the visitor is scrolling past
+  const near = useInView(stage, { margin: '240px 0px' });
 
   useEffect(() => {
     const narrow = window.matchMedia(NARROW);
@@ -43,14 +46,16 @@ export default function BuildRows() {
     };
   }, []);
 
-  // the dots under the drawing: bring that project to the reading line (the slide moves the page to match)
+  // the dots under the drawing: bring that project to the reading line. In the pinned deck the slide's own box
+  // scrolls (and the deck moves the page to match); on a phone the page does.
   function show(i: number) {
     const step = steps.current[i];
     if (!step) return;
-    const scroller = step.closest('.msh-card__scroll');
+    const scroller = step.closest('.msh-card__scroll') as HTMLElement | null;
     const box = step.getBoundingClientRect();
-    if (scroller) scroller.scrollTop += box.top + box.height / 2 - window.innerHeight * line();
-    else step.scrollIntoView({ block: 'center' });
+    const by = box.top + box.height / 2 - window.innerHeight * line();
+    if (scroller && getComputedStyle(scroller).overflowY !== 'visible') scroller.scrollTop += by;
+    else window.scrollBy({ top: by, behavior: 'smooth' });
   }
 
   const current = BUILDS[active];
@@ -94,7 +99,7 @@ export default function BuildRows() {
             </div>
             <div className="story__art">
               <AnimatePresence mode="wait">
-                {seen && (
+                {seen && near && (
                   <motion.div
                     key={current.mock}
                     initial={{ opacity: 0, scale: 0.95 }}

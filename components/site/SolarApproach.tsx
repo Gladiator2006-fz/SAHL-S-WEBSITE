@@ -161,8 +161,8 @@ function SolarPipelineCanvas({ targetProgressRef, railFillRef }) {
 
       // Update vertical energy progress rail DOM element directly (zero React re-renders)
       if (railFillRef.current) {
-        const pct = Math.max(4, Math.min(100, (smoothProgress / 3) * 100));
-        railFillRef.current.style.height = `${pct.toFixed(1)}%`;
+        const fill = Math.max(0.04, Math.min(1, smoothProgress / 3));
+        railFillRef.current.style.transform = `scaleY(${fill.toFixed(3)})`;
       }
 
       // Smooth mouse hover parallax
@@ -744,12 +744,12 @@ export default function SolarApproach() {
   const targetProgressRef = useRef(0);
   const railFillRef = useRef(null);
   const slabs = useRef([]);
-  const stage = useRef(null);
   const n = STAGES.length;
 
   const { outer, active, height, room, jump } = usePinned(n, (p) => {
     targetProgressRef.current = p;
-    stage.current?.style.setProperty('--p', p.toFixed(4));
+    // (This used to also write `--p` on the stage. Nothing read it, but a custom property that changes every
+    // frame re-styles the whole stage, and the canvas then paid for that when it set its font.)
     slabs.current.forEach((el, i) => {
       if (!el) return;
       const enter = i ? unit(p - (i - 1)) : 1;
@@ -769,7 +769,7 @@ export default function SolarApproach() {
   return (
     <div className="ap-wrap">
       <div className="ap" ref={outer} style={{ height: room }}>
-        <div className="ap__stage" ref={stage} style={{ height: height || undefined, '--accent': '#ff8a4c' }}>
+        <div className="ap__stage" style={{ height: height || undefined, '--accent': '#ff8a4c' }}>
           {STAGES.map((s, i) => (
             <article key={s.id} ref={(el) => { slabs.current[i] = el; }} className="ap__slab" data-on={i === active}
               aria-current={i === active ? 'step' : undefined}

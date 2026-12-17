@@ -1,8 +1,11 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
+import type { MotionValue } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { Build } from './content';
+import { isScrolling, onScrolling } from './pageScroll';
 
 // One drawing per project: how it works, in the order it happens. Each plays in as its project reaches the
 // middle of the screen, then keeps moving. Drawn from the project's own description; the unfinished ones are
@@ -10,6 +13,27 @@ import type { Build } from './content';
 
 const W = '0 0 400 320';
 const EASE = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * Runs forever, except while a phone is scrolling: then it holds still and picks up from the same spot, so a scroll
+ * frame has nothing of this to redraw. Each track is a motion value and the frames it loops through; `timing` is the
+ * shared duration and ease. The tracks and timing are read once, so pass constants (motion values are stable).
+ */
+type Track = [MotionValue<number>, number[]];
+function useLoop(still: boolean | null, tracks: Track[], timing: { duration: number; ease: 'linear' | 'easeOut' | 'easeInOut' }) {
+  const spec = useRef({ tracks, timing });
+  useEffect(() => {
+    if (still) return;
+    const runs = spec.current.tracks.map(([value, frames]) => animate(value, frames, { ...spec.current.timing, repeat: Infinity }));
+    const hold = (moving: boolean) => runs.forEach((run) => (moving ? run.pause() : run.play()));
+    if (isScrolling()) hold(true);
+    const stop = onScrolling(hold);
+    return () => {
+      stop();
+      runs.forEach((run) => run.stop());
+    };
+  }, [still]);
+}
 
 /** Rises in after `at` seconds. */
 function In({ at = 0, children }: { at?: number; children: ReactNode }) {
@@ -59,6 +83,13 @@ function Wire({ d, at = 0, every = 2.2, back = false }: { d: string; at?: number
 function LogDiagram() {
   const still = useReducedMotion();
   const widths = [86, 62, 94, 70];
+  const scroll = useMotionValue(0);
+  const spin = useMotionValue(0);
+  const alarmR = useMotionValue(8);
+  const alarmO = useMotionValue(0.9);
+  useLoop(still, [[scroll, [0, -72]]], { duration: 3, ease: 'linear' });
+  useLoop(still, [[spin, [0, 360]]], { duration: 14, ease: 'linear' });
+  useLoop(still, [[alarmR, [8, 20]], [alarmO, [0.9, 0]]], { duration: 1.5, ease: 'easeOut' });
   return (
     <>
       <In at={0.05}>
@@ -67,7 +98,7 @@ function LogDiagram() {
       </In>
       <clipPath id="dg-logs"><rect x="18" y="50" width="114" height="138" /></clipPath>
       <g clipPath="url(#dg-logs)">
-        <motion.g animate={still ? undefined : { y: [0, -72] }} transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}>
+        <motion.g style={still ? undefined : { y: scroll }}>
           {Array.from({ length: 12 }, (_, i) => (
             <rect key={i} className={i % 4 === 2 ? 'dg__hot' : 'dg__bar'} x="28" y={58 + i * 18} width={widths[i % 4]} height="8" rx="4" />
           ))}
@@ -77,7 +108,7 @@ function LogDiagram() {
       <Wire d="M134 119 H168" at={0.35} every={1.4} />
 
       <Pop at={0.55}>
-        <motion.circle className="dg__ring" cx="200" cy="119" r="40" animate={still ? undefined : { rotate: 360 }} transition={{ duration: 14, repeat: Infinity, ease: 'linear' }} style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }} />
+        <motion.circle className="dg__ring" cx="200" cy="119" r="40" style={{ rotate: still ? 0 : spin, transformBox: 'fill-box', transformOrigin: '50% 50%' }} />
         <circle className="dg__fill" cx="200" cy="119" r="30" />
         <path className="dg__glyph" d="M182 119h8l5-13 9 26 6-18 3 5h6" />
         <text className="dg__m" x="200" y="178" textAnchor="middle">Model</text>
@@ -91,7 +122,7 @@ function LogDiagram() {
       </In>
       <motion.path className="dg__line" d="M266 162 L280 156 L292 164 L304 154 L312 160 L322 78 L332 154 L344 158 L356 150 L374 158" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.1, duration: 1.1, ease: 'easeInOut' }} />
       <Pop at={1.75}>
-        <motion.circle className="dg__alarm" cx="322" cy="78" r="10" animate={still ? undefined : { r: [8, 20], opacity: [0.9, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut' }} />
+        <motion.circle className="dg__alarm" cx="322" cy="78" r={still ? 10 : alarmR} style={still ? undefined : { opacity: alarmO }} />
         <circle className="dg__hotdot" cx="322" cy="78" r="6" />
         <text className="dg__hottext" x="322" y="62" textAnchor="middle">spike</text>
       </Pop>
@@ -206,6 +237,8 @@ function TruthDiagram() {
 // ---------------------------------------------------------------- field photo scanned → fruit boxed → yield
 function CropDiagram() {
   const still = useReducedMotion();
+  const scanY = useMotionValue(22);
+  useLoop(still, [[scanY, [22, 224, 22]]], { duration: 3.6, ease: 'easeInOut' });
   const fruit = [
     { x: 62, y: 70, r: 17, c: '#e8402a', label: 'ripe' },
     { x: 178, y: 62, r: 15, c: '#f39a1f', label: 'turning' },
@@ -230,7 +263,7 @@ function CropDiagram() {
         </g>
       ))}
       {!still && (
-        <motion.rect x="18" width="240" height="3" rx="1.5" fill="#fff" initial={{ y: 22, opacity: 0.9 }} animate={{ y: [22, 224, 22] }} transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }} />
+        <motion.rect x="18" width="240" height="3" rx="1.5" fill="#fff" style={{ y: scanY, opacity: 0.9 }} />
       )}
 
       <Pop at={0.5}>
@@ -265,6 +298,9 @@ function CropDiagram() {
 // ---------------------------------------------------------------- hospitals keep records; only weights travel
 function FederatedDiagram() {
   const still = useReducedMotion();
+  const pulseR = useMotionValue(34);
+  const pulseO = useMotionValue(0.7);
+  useLoop(still, [[pulseR, [34, 56]], [pulseO, [0.7, 0]]], { duration: 2.4, ease: 'easeOut' });
   const sites = [
     { x: 18, y: 22, name: 'Hospital A' },
     { x: 268, y: 22, name: 'Hospital B' },
@@ -294,7 +330,7 @@ function FederatedDiagram() {
       ))}
 
       <Pop at={0.5}>
-        <motion.circle className="dg__alarm" cx="200" cy="140" r="36" animate={still ? undefined : { r: [34, 56], opacity: [0.7, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut' }} />
+        <motion.circle className="dg__alarm" cx="200" cy="140" r={still ? 36 : pulseR} style={still ? undefined : { opacity: pulseO }} />
         <circle className="dg__fill" cx="200" cy="140" r="38" />
         <text className="dg__w" x="200" y="137" textAnchor="middle">Shared</text>
         <text className="dg__w" x="200" y="154" textAnchor="middle">model</text>
@@ -319,8 +355,18 @@ export const DIAGRAMS: Record<Kind, { Draw: () => ReactNode; color: string; soft
 
 export function Diagram({ kind }: { kind: Kind }) {
   const { Draw, alt } = DIAGRAMS[kind];
+  const svg = useRef<SVGSVGElement>(null);
+  // The dots that travel along the wires are SMIL, which the loops above cannot reach: the svg's own timeline is
+  // paused and resumed instead.
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const hold = (moving: boolean) => (moving ? el.pauseAnimations() : el.unpauseAnimations());
+    if (isScrolling()) hold(true);
+    return onScrolling(hold);
+  }, []);
   return (
-    <svg className="dg" viewBox={W} role="img" aria-label={alt}>
+    <svg ref={svg} className="dg" viewBox={W} role="img" aria-label={alt}>
       <Draw />
     </svg>
   );
